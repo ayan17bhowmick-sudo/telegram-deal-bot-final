@@ -277,7 +277,12 @@ def _parse_entry_to_site_deal(entry: dict) -> SiteDeal | None:
     )
 
 
-def load_site_deals(state_file: Path, *, max_deals: int = MAX_PUBLISHED_DEALS) -> list[SiteDeal]:
+def load_site_deals(
+    state_file: Path,
+    *,
+    max_deals: int = MAX_PUBLISHED_DEALS,
+    cuelinks_only: bool = True,
+) -> list[SiteDeal]:
     if not state_file.exists():
         return []
     raw = json.loads(state_file.read_text(encoding="utf-8"))
@@ -291,6 +296,8 @@ def load_site_deals(state_file: Path, *, max_deals: int = MAX_PUBLISHED_DEALS) -
             continue
         parsed = _parse_entry_to_site_deal(entry)
         if parsed is None or parsed.slug in seen_slugs:
+            continue
+        if cuelinks_only and not parsed.deal_id.startswith("cl_"):
             continue
         seen_slugs.add(parsed.slug)
         deals.append(parsed)
@@ -877,6 +884,7 @@ def publish_site(
     channel_handle: str = "@hotdealsindia",
     pinterest_verify_code: str = "",
     indexnow_enabled: bool = False,
+    cuelinks_only: bool = True,
     http_client: httpx.Client | None = None,
 ) -> dict[str, int]:
     """Generate static site, optional 1000x1500 cards, RSS 2.0, sitemap, robots, and IndexNow file."""
@@ -893,7 +901,7 @@ def publish_site(
     cards_dir.mkdir(parents=True, exist_ok=True)
     (docs_dir / ".nojekyll").write_text("", encoding="utf-8")
 
-    deals = load_site_deals(state_file, max_deals=MAX_PUBLISHED_DEALS)
+    deals = load_site_deals(state_file, max_deals=MAX_PUBLISHED_DEALS, cuelinks_only=cuelinks_only)
     cards_rendered = 0
     keep_html: set[str] = set()
     keep_cards: set[str] = set()
@@ -981,6 +989,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         channel_handle=os.getenv("TELEGRAM_CHANNEL_HANDLE", "@hotdealsindia"),
         pinterest_verify_code=os.getenv("PINTEREST_VERIFY_CODE", ""),
         indexnow_enabled=os.getenv("INDEXNOW_ENABLED", "false").strip().lower() in {"1", "true", "yes"},
+        cuelinks_only=os.getenv("CUELINKS_ONLY", "true").strip().lower() not in {"0", "false", "no"},
     )
     print(
         f"Published site: {stats['deals']} deal page(s), "
