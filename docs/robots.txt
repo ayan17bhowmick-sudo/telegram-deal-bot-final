@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/sitemap.xml
