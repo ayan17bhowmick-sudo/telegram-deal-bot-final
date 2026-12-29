@@ -1,0 +1,83 @@
+bot:
+  channel_title: Daily Deals Alert
+  min_discount_percent: 20
+  max_posts_per_run: 5
+  local_interval_minutes: 50
+  state_path: state/posted_deals.json
+  max_state_items: 2000
+  include_keywords:
+  - plum
+  - nykaa
+  - iba cosmetics
+  - bella vita
+  - whatsup wellness
+  - personal touch
+  - mamaearth
+  - minimalist
+  - derma co
+  - dot & key
+  - beardo
+  - bombay shaving
+  - ustraa
+  - mcaffeine
+  - pilgrim
+  - man matters
+  - healthkart
+  - pharmeasy
+  - sunscreen
+  - face wash
+  - cleanser
+  - moisturizer
+  - serum
+  - perfume
+  - fragrance
+  - grooming
+  - skincare
+  - body wash
+  - shampoo
+  - beard
+  - whey
+  - multivitamin
+  exclude_keywords:
+  - expired
+  - discussion
+  - question
+  - help me
+  - leaked
+  - influencer
+  - prescription
+  footer: <i>Multi-use brand codes; Min. cart, T&amp;C &amp; Expiry apply.</i>
+  button_text: Grab Deal Now!!!
+  include_images: true
+  share_button_enabled: true
+  share_button_text: 📤 Share Deal
+  include_hashtags: true
+  quiet_hours_enabled: true
+  quiet_hours_start: '23:30'
+  quiet_hours_end: 07:30
+  max_posts_per_day: 20
+  fuzzy_dedupe_days: 7
+  skip_unaffiliated: true
+  alert_after_failures: 3
+  weekly_report_enabled: true
+feeds:
+- name: Reddit IndianGaming Deals
+  url: https://www.reddit.com/r/IndianGaming/new/.rss
+  type: rss
+  enabled: false
+- name: Reddit Deals
+  url: https://www.reddit.com/r/deals/new/.rss
+  type: rss
+  enabled: false
+- name: Slickdeals Frontpage
+  url: https://feeds.feedburner.com/SlickdealsnetUP
+  type: rss
+  enabled: false
+- name: Cuelinks Live India Coupons (API)
+  url: https://developers.cuelinks.com/pub_api/v3/offers?offer_type=coupon&per_page=500
+  type: cuelinks_offers
+  enabled: true
+- name: Cuelinks Live India Deals (API)
+  url: https://developers.cuelinks.com/pub_api/v3/offers?offer_type=deal&per_page=500
+  type: cuelinks_offers
+  enabled: true

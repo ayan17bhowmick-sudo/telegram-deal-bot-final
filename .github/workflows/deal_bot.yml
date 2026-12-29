@@ -1,0 +1,50 @@
+name: Telegram Deal Bot
+
+on:
+  schedule:
+    # Runs automatically every 30 minutes (24/7 free on GitHub Actions)
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  post-deals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Telegram Deal Bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          AFFILIATE_MODE: ${{ secrets.AFFILIATE_MODE || 'none' }}
+          AMAZON_IN_TAG: ${{ secrets.AMAZON_IN_TAG }}
+          CUELINKS_API_KEY: ${{ secrets.CUELINKS_API_KEY }}
+          AFFILIATE_URL_TEMPLATE: ${{ secrets.AFFILIATE_URL_TEMPLATE }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENABLE_GEMINI_POLISH: ${{ secrets.ENABLE_GEMINI_POLISH || 'false' }}
+        run: python -m src.cli run
+
+      - name: Commit updated deal state
+        run: |
+          if git status --porcelain state/ | grep -q .; then
+            git config user.name "deal-bot[bot]"
+            git config user.email "actions@users.noreply.github.com"
+            git add state/
+            git commit -m "Update posted deals state [skip ci]"
+            git push
+          else
+            echo "No new state changes to commit."
+          fi
