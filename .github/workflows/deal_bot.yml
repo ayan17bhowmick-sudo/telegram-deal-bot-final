@@ -38,12 +38,13 @@ jobs:
           ENABLE_GEMINI_POLISH: ${{ secrets.ENABLE_GEMINI_POLISH || 'false' }}
         run: python -m src.cli run
 
-      - name: Build public Deals Hub, Pinterest Cards, RSS & Ping IndexNow
+      - name: Build public Deals Hub, Tools, Pinterest Cards, RSS & Ping IndexNow
         env:
           PAGES_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
-          TELEGRAM_CHANNEL_HANDLE: ${{ secrets.TELEGRAM_CHAT_ID || '@hotdealsindia' }}
+          TELEGRAM_CHANNEL_HANDLE: ${{ secrets.TELEGRAM_CHAT_ID || '@dailyhotdeals_in' }}
           PINTEREST_VERIFY_CODE: ${{ vars.PINTEREST_VERIFY_CODE }}
           INDEXNOW_ENABLED: "true"
+          MIN_POSTED_UTC: "2026-12-29T09:00:00Z"
         run: |
           pip install --quiet Pillow
           python publish_site.py

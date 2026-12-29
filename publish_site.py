@@ -282,6 +282,7 @@ def load_site_deals(
     *,
     max_deals: int = MAX_PUBLISHED_DEALS,
     cuelinks_only: bool = True,
+    min_posted_utc: str = "",
 ) -> list[SiteDeal]:
     if not state_file.exists():
         return []
@@ -289,6 +290,7 @@ def load_site_deals(
     entries = raw.get("posted") or []
     if not isinstance(entries, list):
         return []
+    cutoff_dt = _parse_utc(min_posted_utc) if min_posted_utc.strip() else None
     deals: list[SiteDeal] = []
     seen_slugs: set[str] = set()
     for entry in reversed(entries):
@@ -299,11 +301,12 @@ def load_site_deals(
             continue
         if cuelinks_only and not parsed.deal_id.startswith("cl_"):
             continue
+        if cutoff_dt is not None and _parse_utc(parsed.posted_at_utc) < cutoff_dt:
+            continue
         seen_slugs.add(parsed.slug)
         deals.append(parsed)
-        if max_deals > 0 and len(deals) >= max_deals:
-            break
-    return deals
+    deals.sort(key=lambda d: _parse_utc(d.posted_at_utc), reverse=True)
+    return deals[:max_deals] if max_deals > 0 else deals
 
 
 # -------- Optional Pillow 1000x1500 Pinterest Card Renderer --------
@@ -631,12 +634,15 @@ def _render_index_html(
     <section class="hero">
       <h1>{html.escape(channel_title)}</h1>
       <p>Automated, verified skincare, fragrance, grooming &amp; wellness offers in India. Official brand codes only &mdash; updated every 30 minutes with live expiry labels.</p>
+      <div style="margin:16px 0 6px;">
+        <a class="btn btn-gold" href="tools.html" style="font-size:13px;padding:9px 18px;border-radius:999px;">&#129518; Free Price/ml Calculator &amp; Sale Calendar &rarr;</a>
+      </div>
       <div class="filters">{"".join(chips)}</div>
     </section>
     <section class="grid" id="grid">{grid_html}</section>
   </main>
   <footer>
-    Updated {html.escape(updated)} &middot; <a href="feed.xml">RSS Feed</a> &middot; <a href="{html.escape(tg_url)}" target="_blank" rel="noopener">Telegram {html.escape(clean_handle)}</a><br/>
+    Updated {html.escape(updated)} &middot; <a href="tools.html">Calculator &amp; Sale Calendar</a> &middot; <a href="feed.xml">RSS Feed</a> &middot; <a href="deals.json">JSON</a> &middot; <a href="{html.escape(tg_url)}" target="_blank" rel="noopener">Telegram {html.escape(clean_handle)}</a><br/>
     Multi-use brand codes; min. cart, T&amp;C &amp; expiry apply. This site contains affiliate links.
   </footer>
   <script>
@@ -795,11 +801,247 @@ def _render_rss_xml(
 """
 
 
+def _render_tools_html(
+    *,
+    base_url: str,
+    channel_title: str,
+    handle: str,
+    tg_url: str,
+    pinterest_verify_code: str,
+) -> str:
+    clean_handle = handle if handle.startswith("@") else f"@{handle}"
+    page_url = f"{base_url}/tools.html"
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Indian Skincare Price-per-ml Calculator &amp; Sale Calendar | {html.escape(channel_title)}</title>
+  <meta name="description" content="Free calculator to compare mini vs jumbo skincare, sunscreen, perfume &amp; whey packs in ₹/ml and ₹/month, plus a typical Indian brand sale calendar (Plum, Nykaa, Dot &amp; Key, Minimalist, Bella Vita, Beardo)."/>
+  <link rel="canonical" href="{html.escape(page_url)}"/>
+  {_verify_meta_tag(pinterest_verify_code)}
+  <style>
+    {_BASE_CSS}
+    .tool-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; margin-bottom: 22px; }}
+    .tool-card h2 {{ margin: 0 0 6px; font-size: 20px; color: var(--brand); }}
+    .tool-card p.sub {{ margin: 0 0 16px; color: var(--muted); font-size: 14px; }}
+    .pair {{ display: grid; grid-template-columns: 1fr; gap: 14px; }}
+    @media (min-width: 680px) {{ .pair {{ grid-template-columns: 1fr 1fr; }} }}
+    .box {{ border: 1px solid var(--border); border-radius: 14px; padding: 15px; background: #fcfaf6; }}
+    .box.winner {{ border: 2px solid var(--brand); background: #edf5f2; }}
+    .box h3 {{ margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }}
+    label {{ display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 8px 0 3px; }}
+    input, select {{ width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px; font-size: 14px; background: #fff; color: var(--ink); }}
+    .result-bar {{ margin-top: 14px; padding: 13px 16px; border-radius: 12px; background: var(--brand); color: #faf6f0; font-size: 14px; font-weight: 600; text-align: center; }}
+    .result-sub {{ font-size: 13px; color: var(--brand); margin-top: 10px; font-weight: 700; }}
+    .verdict {{ margin-top: 14px; padding: 13px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; text-align: center; }}
+    .v-buy {{ background: #e3f1ed; color: #113932; border: 1px solid #9cc8bc; }}
+    .v-ok {{ background: #fbf4e4; color: #6c4d0f; border: 1px solid #e6cb88; }}
+    .v-wait {{ background: #fbe9e9; color: #8a2c2c; border: 1px solid #e8b8b8; }}
+    table {{ width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 14px; }}
+    th, td {{ text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }}
+    th {{ background: #f3ede2; color: var(--brand); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }}
+    .tbl-wrap {{ overflow-x: auto; }}
+  </style>
+</head>
+<body>
+  <div class="top-cta">
+    <span>Tired of checking manually? Free alerts on Telegram ({html.escape(clean_handle)}) when brands drop</span>
+    <a href="{html.escape(tg_url)}" target="_blank" rel="noopener">Join Free Channel &rarr;</a>
+  </div>
+  <main class="wrap" style="max-width:860px;">
+    <p style="margin:0 0 12px;font-size:13px;"><a href="index.html" style="color:#113932;font-weight:600;text-decoration:none;">&larr; Browse Today&rsquo;s Live Deals</a></p>
+    <section class="hero" style="padding:8px 4px 20px;">
+      <h1>Skincare Price/ml Calculator &amp; Sale Calendar</h1>
+      <p>Bookmark or share this free tool before checkout &mdash; check whether the jumbo pack actually saves money, and whether today&rsquo;s discount beats a brand&rsquo;s usual sale.</p>
+    </section>
+
+    <section class="tool-card">
+      <h2>1. Price-per-ml / Cost-per-wash Calculator</h2>
+      <p class="sub">Compare a mini pack, jumbo pack, or B1G1 combo side by side. Enter total effective price (after coupon) and total quantity (ml, g, or washes).</p>
+      <div class="pair">
+        <div class="box" id="boxA">
+          <h3><span>Option A</span><span id="tagA"></span></h3>
+          <label for="nameA">Label (optional)</label>
+          <input id="nameA" type="text" value="Mini / Single Pack" placeholder="e.g. 30 ml Serum"/>
+          <label for="priceA">Final Price (₹)</label>
+          <input id="priceA" type="number" min="0" step="0.01" value="399"/>
+          <label for="qtyA">Total Quantity (ml / g / washes)</label>
+          <input id="qtyA" type="number" min="0.01" step="0.01" value="30"/>
+          <div class="result-sub" id="statA"></div>
+        </div>
+        <div class="box" id="boxB">
+          <h3><span>Option B</span><span id="tagB"></span></h3>
+          <label for="nameB">Label (optional)</label>
+          <input id="nameB" type="text" value="Jumbo / B1G1 Combo" placeholder="e.g. 2 x 30 ml B1G1"/>
+          <label for="priceB">Final Price (₹)</label>
+          <input id="priceB" type="number" min="0" step="0.01" value="599"/>
+          <label for="qtyB">Total Quantity (ml / g / washes)</label>
+          <input id="qtyB" type="number" min="0.01" step="0.01" value="60"/>
+          <div class="result-sub" id="statB"></div>
+        </div>
+      </div>
+      <div style="margin-top:12px;max-width:300px;">
+        <label for="dailyUse">Optional: Daily usage (ml / g / washes per day)</label>
+        <input id="dailyUse" type="number" min="0" step="0.1" value="1"/>
+      </div>
+      <div class="result-bar" id="calcSummary">Enter prices and quantities to compare.</div>
+    </section>
+
+    <section class="tool-card">
+      <h2>2. Indian Skincare &amp; Grooming Wait-or-Buy Checker</h2>
+      <p class="sub">Pick a brand and type the discount you see right now to check if it matches their typical best drop.</p>
+      <div class="pair">
+        <div>
+          <label for="brandSel">Brand</label>
+          <select id="brandSel"></select>
+        </div>
+        <div>
+          <label for="discInput">Discount You See Today (%)</label>
+          <input id="discInput" type="number" min="0" max="95" step="1" value="25"/>
+        </div>
+      </div>
+      <div class="verdict v-ok" id="verdictBox"></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Brand</th><th>Typical Best Drop</th><th>Approx. Cycle</th><th>Tip</th></tr></thead>
+          <tbody id="calBody"></tbody>
+        </table>
+      </div>
+      <p style="font-size:11px;color:#6c7772;margin:12px 0 0;">Sale cycles are typical historical patterns across Indian D2C &amp; marketplace sales and can change by launch, season, or stock. Always verify final checkout T&amp;C.</p>
+    </section>
+
+    <section class="tool-card" style="text-align:center;background:#edf5f2;border-color:#9cc8bc;">
+      <h2 style="margin-bottom:6px;">Want Instant Alerts When Brands Hit Their Sale Floor?</h2>
+      <p class="sub" style="margin-bottom:14px;">Our free automated bot checks Cuelinks offers every 30 minutes, posts verified T&amp;C + official codes, and marks ended deals clearly.</p>
+      <a class="btn" href="{html.escape(tg_url)}" target="_blank" rel="noopener">Join {html.escape(clean_handle)} Free on Telegram &rarr;</a>
+    </section>
+  </main>
+  <footer>
+    <a href="index.html">{html.escape(channel_title)}</a> &middot; <a href="feed.xml">RSS Feed</a> &middot; <a href="{html.escape(tg_url)}" target="_blank" rel="noopener">Telegram {html.escape(clean_handle)}</a><br/>
+    Free utility tool &middot; No sign-up required. Share with friends who love saving on skincare.
+  </footer>
+  <script>
+    const BRANDS = [
+      {{ name: "Plum Goodness", best: "B1G1 (~50% off) + free full-size gift", floor: 45, good: 35, cycle: "Every ~6–8 weeks", tip: "Skip 15–20% off; wait for B1G1 / Big Finale." }},
+      {{ name: "Dot & Key", best: "B1G1 / B2G2 (~50% off)", floor: 45, good: 35, cycle: "Every ~6–8 weeks", tip: "Combine with official prepaid freebie tiers." }},
+      {{ name: "The Derma Co", best: "B1G1 / B2G2 (~50% off)", floor: 45, good: 35, cycle: "Every ~6–8 weeks", tip: "B1G1 beats flat 25% unless buying 1 low-ticket item." }},
+      {{ name: "Minimalist", best: "Flat 15–20% off + free mini/gift", floor: 18, good: 12, cycle: "Quarterly / major sales", tip: "Rarely runs B1G1 — 15–20% off is usually strong." }},
+      {{ name: "Nykaa", best: "30–55% off (Pink Friday / Hot Pink)", floor: 40, good: 25, cycle: "3–4x/yr + monthly payday", tip: "Compare exact brand D2C price before checking out." }},
+      {{ name: "Bella Vita", best: "Flat 40–60% off / combos", floor: 45, good: 30, cycle: "Frequent / monthly", tip: "Gift sets & combos drop lowest price per ml." }},
+      {{ name: "Beardo", best: "Flat 50–70% off / ₹699 collections", floor: 50, good: 35, cycle: "Monthly / festive", tip: "Perfume sets regularly hit 50%+ off — avoid MRP." }},
+      {{ name: "Just Herbs", best: "Up to 55–75% off + freebies", floor: 50, good: 35, cycle: "Every ~4–6 weeks", tip: "Check ₹/ml on minis vs full-size lip/serum sets." }},
+      {{ name: "Earth Rhythm", best: "Flat 35–50% off / B1G1", floor: 40, good: 30, cycle: "Every ~6–8 weeks", tip: "Strongest savings during brand flash weekends." }},
+      {{ name: "Mamaearth", best: "B1G1 (~50% off) + cashback", floor: 45, good: 35, cycle: "Every ~4–6 weeks", tip: "Almost never pay full MRP; B1G1 cycles fast." }},
+      {{ name: "mCaffeine", best: "B1G1 / Flat 50% off + gift", floor: 45, good: 35, cycle: "Every ~6–8 weeks", tip: "Check min cart for free full-size gift." }},
+      {{ name: "HealthKart / Whey", best: "Extra 10–25% off on sale price", floor: 20, good: 12, cycle: "Payday / fitness fests", tip: "Compare ₹ per 30g scoop, not tub MRP." }}
+    ];
+
+    function fmt(n) {{ return "₹" + n.toLocaleString("en-IN", {{ maximumFractionDigits: 2, minimumFractionDigits: n < 10 ? 2 : 0 }}); }}
+
+    function updateCalc() {{
+      const pA = parseFloat(priceA.value) || 0, qA = parseFloat(qtyA.value) || 0;
+      const pB = parseFloat(priceB.value) || 0, qB = parseFloat(qtyB.value) || 0;
+      const use = parseFloat(dailyUse.value) || 0;
+      const lblA = (nameA.value || "Option A").trim(), lblB = (nameB.value || "Option B").trim();
+      boxA.classList.remove("winner"); boxB.classList.remove("winner");
+      tagA.textContent = ""; tagB.textContent = "";
+      if (qA <= 0 || qB <= 0 || pA <= 0 || pB <= 0) {{
+        statA.textContent = ""; statB.textContent = "";
+        calcSummary.textContent = "Enter valid positive prices and quantities for both options.";
+        return;
+      }}
+      const uA = pA / qA, uB = pB / qB;
+      const mA = use > 0 ? ` · ${{fmt(uA * use * 30)}}/mo` : "";
+      const mB = use > 0 ? ` · ${{fmt(uB * use * 30)}}/mo` : "";
+      statA.textContent = `${{fmt(uA)}}/unit · ${{fmt(uA * 100)}}/100 units${{mA}}`;
+      statB.textContent = `${{fmt(uB)}}/unit · ${{fmt(uB * 100)}}/100 units${{mB}}`;
+      if (Math.abs(uA - uB) < 0.005) {{
+        calcSummary.textContent = "Tie — both options cost the same per unit!";
+      }} else if (uA < uB) {{
+        const pct = ((uB - uA) / uB * 100).toFixed(1);
+        boxA.classList.add("winner"); tagA.textContent = "BEST VALUE";
+        calcSummary.textContent = `${{lblA}} wins — ${{pct}}% cheaper per unit (saves ${{fmt((uB - uA) * qA)}} on this size)!`;
+      }} else {{
+        const pct = ((uA - uB) / uA * 100).toFixed(1);
+        boxB.classList.add("winner"); tagB.textContent = "BEST VALUE";
+        calcSummary.textContent = `${{lblB}} wins — ${{pct}}% cheaper per unit (saves ${{fmt((uA - uB) * qB)}} on this size)!`;
+      }}
+    }}
+
+    ["nameA","priceA","qtyA","nameB","priceB","qtyB","dailyUse"].forEach(id => document.getElementById(id).addEventListener("input", updateCalc));
+
+    BRANDS.forEach((b, i) => {{
+      const opt = document.createElement("option");
+      opt.value = i; opt.textContent = b.name;
+      brandSel.appendChild(opt);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td><strong>${{b.name}}</strong></td><td>${{b.best}}</td><td>${{b.cycle}}</td><td>${{b.tip}}</td>`;
+      calBody.appendChild(tr);
+    }});
+
+    function updateVerdict() {{
+      const b = BRANDS[parseInt(brandSel.value || "0", 10)];
+      const d = parseFloat(discInput.value) || 0;
+      verdictBox.className = "verdict";
+      if (d >= b.floor) {{
+        verdictBox.classList.add("v-buy");
+        verdictBox.textContent = `🔥 BUY NOW — ${{d}}% off hits ${{b.name}}'s typical best zone (${{b.best}}).`;
+      }} else if (d >= b.good) {{
+        verdictBox.classList.add("v-ok");
+        verdictBox.textContent = `👍 DECENT DEAL — Fine if you're out of stock. Deeper sales (${{b.best}}) run ${{b.cycle.toLowerCase()}}.`;
+      }} else {{
+        verdictBox.classList.add("v-wait");
+        verdictBox.textContent = `⏳ WAIT — ${{d}}% off is below ${{b.name}}'s usual sale (${{b.best}}). ${{b.tip}}`;
+      }}
+    }}
+    brandSel.addEventListener("change", updateVerdict);
+    discInput.addEventListener("input", updateVerdict);
+    updateCalc();
+    updateVerdict();
+  </script>
+</body>
+</html>
+"""
+
+
+def _render_deals_json(deals: list[SiteDeal], *, base_url: str, handle: str) -> str:
+    """Export clean public JSON (zero secrets) for future Cloudflare Worker /plum bot commands."""
+    clean_handle = handle if handle.startswith("@") else f"@{handle}"
+    payload = {
+        "channel": clean_handle,
+        "channel_url": f"https://t.me/{clean_handle.lstrip('@')}",
+        "site_url": f"{base_url}/",
+        "tools_url": f"{base_url}/tools.html",
+        "count": len(deals),
+        "deals": [
+            {
+                "id": d.deal_id,
+                "title": d.title,
+                "store": d.store,
+                "category": d.category,
+                "price": d.price_text,
+                "discount_percent": d.discount_percent,
+                "coupon_code": d.coupon_code,
+                "end_date": d.end_date,
+                "expired": d.expired,
+                "posted_at_utc": d.posted_at_utc,
+                "affiliate_url": d.affiliate_url,
+                "page_url": f"{base_url}/deals/{d.slug}.html",
+                "card_url": f"{base_url}/cards/{d.card_filename}" if d.card_filename else "",
+            }
+            for d in deals
+        ],
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+
+
 def _render_sitemap_xml(deals: list[SiteDeal], *, base_url: str) -> str:
     latest_dt = max((_parse_utc(d.posted_at_utc) for d in deals), default=datetime(2026, 1, 1, tzinfo=timezone.utc))
     today = latest_dt.strftime("%Y-%m-%d")
     urls = [
-        f"  <url><loc>{xml_escape(base_url)}/</loc><lastmod>{today}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>"
+        f"  <url><loc>{xml_escape(base_url)}/</loc><lastmod>{today}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>",
+        f"  <url><loc>{xml_escape(base_url)}/tools.html</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>",
     ]
     for d in deals:
         lastmod = _parse_utc(d.posted_at_utc).strftime("%Y-%m-%d")
@@ -881,15 +1123,16 @@ def publish_site(
     docs_dir: Path = Path("docs"),
     base_url: str = "",
     channel_title: str = "Skin, Grooming & Fragrance Deals India",
-    channel_handle: str = "@hotdealsindia",
+    channel_handle: str = "@dailyhotdeals_in",
     pinterest_verify_code: str = "",
     indexnow_enabled: bool = False,
     cuelinks_only: bool = True,
+    min_posted_utc: str = "",
     http_client: httpx.Client | None = None,
 ) -> dict[str, int]:
-    """Generate static site, optional 1000x1500 cards, RSS 2.0, sitemap, robots, and IndexNow file."""
+    """Generate static site, optional 1000x1500 cards, tools.html, deals.json, RSS 2.0, sitemap, robots, and IndexNow file."""
     clean_base = (base_url or "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final").rstrip("/")
-    clean_handle = channel_handle.strip() or "@hotdealsindia"
+    clean_handle = channel_handle.strip() or "@dailyhotdeals_in"
     if not clean_handle.startswith("@"):
         clean_handle = f"@{clean_handle}"
     tg_url = f"https://t.me/{clean_handle.lstrip('@')}"
@@ -901,7 +1144,12 @@ def publish_site(
     cards_dir.mkdir(parents=True, exist_ok=True)
     (docs_dir / ".nojekyll").write_text("", encoding="utf-8")
 
-    deals = load_site_deals(state_file, max_deals=MAX_PUBLISHED_DEALS, cuelinks_only=cuelinks_only)
+    deals = load_site_deals(
+        state_file,
+        max_deals=MAX_PUBLISHED_DEALS,
+        cuelinks_only=cuelinks_only,
+        min_posted_utc=min_posted_utc,
+    )
     cards_rendered = 0
     keep_html: set[str] = set()
     keep_cards: set[str] = set()
@@ -949,6 +1197,20 @@ def publish_site(
         ),
         encoding="utf-8",
     )
+    (docs_dir / "tools.html").write_text(
+        _render_tools_html(
+            base_url=clean_base,
+            channel_title=channel_title,
+            handle=clean_handle,
+            tg_url=tg_url,
+            pinterest_verify_code=pinterest_verify_code,
+        ),
+        encoding="utf-8",
+    )
+    (docs_dir / "deals.json").write_text(
+        _render_deals_json(deals, base_url=clean_base, handle=clean_handle),
+        encoding="utf-8",
+    )
     (docs_dir / "feed.xml").write_text(
         _render_rss_xml(
             deals,
@@ -966,8 +1228,10 @@ def publish_site(
     (docs_dir / f"{key}.txt").write_text(key, encoding="utf-8")
 
     pinged = 0
-    if indexnow_enabled and deals:
-        active_urls = [f"{clean_base}/"] + [f"{clean_base}/deals/{d.slug}.html" for d in deals if not d.expired]
+    if indexnow_enabled:
+        active_urls = [f"{clean_base}/", f"{clean_base}/tools.html"] + [
+            f"{clean_base}/deals/{d.slug}.html" for d in deals if not d.expired
+        ]
         pinged = _ping_indexnow(
             active_urls,
             base_url=clean_base,
@@ -986,10 +1250,11 @@ def main(argv: Iterable[str] | None = None) -> int:
         docs_dir=Path(os.getenv("DOCS_DIR", "docs")),
         base_url=os.getenv("PAGES_BASE_URL", ""),
         channel_title=os.getenv("CHANNEL_TITLE", "Skin, Grooming & Fragrance Deals India"),
-        channel_handle=os.getenv("TELEGRAM_CHANNEL_HANDLE", "@hotdealsindia"),
+        channel_handle=os.getenv("TELEGRAM_CHANNEL_HANDLE", "@dailyhotdeals_in"),
         pinterest_verify_code=os.getenv("PINTEREST_VERIFY_CODE", ""),
         indexnow_enabled=os.getenv("INDEXNOW_ENABLED", "false").strip().lower() in {"1", "true", "yes"},
         cuelinks_only=os.getenv("CUELINKS_ONLY", "true").strip().lower() not in {"0", "false", "no"},
+        min_posted_utc=os.getenv("MIN_POSTED_UTC", ""),
     )
     print(
         f"Published site: {stats['deals']} deal page(s), "
