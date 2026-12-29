@@ -29,6 +29,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
           AFFILIATE_MODE: ${{ secrets.AFFILIATE_MODE || 'none' }}
           AMAZON_IN_TAG: ${{ secrets.AMAZON_IN_TAG }}
           CUELINKS_API_KEY: ${{ secrets.CUELINKS_API_KEY }}
@@ -37,14 +38,24 @@ jobs:
           ENABLE_GEMINI_POLISH: ${{ secrets.ENABLE_GEMINI_POLISH || 'false' }}
         run: python -m src.cli run
 
-      - name: Commit updated deal state
+      - name: Build public Deals Hub, Pinterest Cards, RSS & Ping IndexNow
+        env:
+          PAGES_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          TELEGRAM_CHANNEL_HANDLE: ${{ secrets.TELEGRAM_CHAT_ID || '@hotdealsindia' }}
+          PINTEREST_VERIFY_CODE: ${{ vars.PINTEREST_VERIFY_CODE }}
+          INDEXNOW_ENABLED: "true"
         run: |
-          if git status --porcelain state/ | grep -q .; then
+          pip install --quiet Pillow
+          python publish_site.py
+
+      - name: Commit updated deal state and public site
+        run: |
+          if git status --porcelain state/ docs/ | grep -q .; then
             git config user.name "deal-bot[bot]"
             git config user.email "actions@users.noreply.github.com"
-            git add state/
-            git commit -m "Update posted deals state [skip ci]"
+            git add -A state/ docs/
+            git commit -m "Update posted deals state & public site [skip ci]"
             git push
           else
-            echo "No new state changes to commit."
+            echo "No new state or site changes to commit."
           fi
