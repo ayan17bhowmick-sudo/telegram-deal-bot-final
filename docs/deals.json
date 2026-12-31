@@ -3,8 +3,23 @@
   "channel_url": "https://t.me/dailyhotdeals_in",
   "site_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/",
   "tools_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/tools.html",
-  "count": 34,
+  "count": 35,
   "deals": [
+    {
+      "id": "cl_134721",
+      "title": "Start 2023 Right: Grab 27% Off at TruNativ Today!",
+      "store": "Trunativ",
+      "category": "Wellness",
+      "price": "Rs. 255",
+      "discount_percent": 27,
+      "coupon_code": "",
+      "end_date": "2026-12-31",
+      "expired": false,
+      "posted_at_utc": "2026-12-31T13:30:29Z",
+      "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Ftrunativ.co%2Fcollections%2Fexclusive-sale",
+      "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_134721.html",
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134721.png"
+    },
     {
       "id": "cl_134711",
       "title": "Festive Beauty Alert: Snag 2 Plum Products at 25% Off + Free Glow Kit!",
