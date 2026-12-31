@@ -1,9 +1,7 @@
 name: Telegram Deal Bot
 
 on:
-  schedule:
-    # Off-peak minutes (:17 and :47) to avoid crowded :00/:30 GitHub runner queues
-    - cron: "17,47 * * * *"
+  # Triggered every 30 minutes exactly via cron-job.org (workflow_dispatch)
   workflow_dispatch:
 
 permissions:
