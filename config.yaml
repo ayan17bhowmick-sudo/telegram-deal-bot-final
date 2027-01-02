@@ -1,6 +1,6 @@
 bot:
   channel_title: Daily Deals Alert
-  min_discount_percent: 20
+  min_discount_percent: 0
   max_posts_per_run: 5
   local_interval_minutes: 50
   state_path: state/posted_deals.json
