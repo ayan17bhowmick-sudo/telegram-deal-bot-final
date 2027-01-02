@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from urllib.parse import urljoin
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 import feedparser
 import httpx
@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 
 USER_AGENT = "TelegramDealBot/1.0 (+https://github.com/deal-bot)"
 CUELINKS_CAMPAIGN_URL = "https://developers.cuelinks.com/pub_api/v3/campaigns"
+MAX_CUELINKS_PAGES = 10
 
 _PRICE_RE = re.compile(r"(?:₹|Rs\.?\s*|\$|€|£)\s?\d[\d,]*(?:\.\d{1,2})?", re.IGNORECASE)
 _DISCOUNT_RE = re.compile(r"(\d{1,2})\s*%\s*(?:off|discount|save)", re.IGNORECASE)
@@ -429,6 +430,40 @@ def resolve_deal_image(
     return ""
 
 
+def _parse_positive_int(value: Any) -> int | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, int):
+        return value if value > 0 else None
+    if isinstance(value, str) and value.strip().isdigit():
+        parsed = int(value.strip())
+        return parsed if parsed > 0 else None
+    return None
+
+
+def _with_query_page(url: str, page: int) -> str:
+    parts = urlsplit(url)
+    params = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k != "page"]
+    params.append(("page", str(page)))
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(params), parts.fragment))
+
+
+def _next_cuelinks_page(payload: Any, current_page: int) -> int | None:
+    meta = payload.get("meta") if isinstance(payload, dict) and isinstance(payload.get("meta"), dict) else {}
+    if not meta:
+        return None
+
+    page_num = _parse_positive_int(meta.get("page")) or current_page
+    if "next_page" in meta:
+        nxt = _parse_positive_int(meta.get("next_page"))
+        return nxt if (nxt is not None and nxt > page_num) else None
+
+    total_pages = _parse_positive_int(meta.get("total_pages"))
+    if total_pages is not None and page_num < total_pages:
+        return page_num + 1
+    return None
+
+
 def fetch_feed(
     source: FeedSource,
     http_client: httpx.Client | None = None,
@@ -450,10 +485,69 @@ def fetch_feed(
     )
     try:
         req_headers = headers if not own_client else None
+        if source.type == "cuelinks_offers":
+            start_page = 1
+            for k, v in parse_qsl(urlsplit(source.url).query, keep_blank_values=True):
+                if k == "page":
+                    start_page = _parse_positive_int(v) or 1
+                    break
+
+            all_deals: list[Deal] = []
+            seen_ids: set[str] = set()
+            current_url = source.url
+            current_page = start_page
+            pages_fetched = 0
+            last_meta: dict[str, Any] = {}
+
+            for _ in range(MAX_CUELINKS_PAGES):
+                try:
+                    resp = client.get(current_url, headers=req_headers)
+                    resp.raise_for_status()
+                    payload = resp.json()
+                except Exception as exc:
+                    if pages_fetched == 0:
+                        raise
+                    logger.warning(
+                        "Cuelinks feed '%s' page %d failed (%s); keeping %d deals from earlier page(s).",
+                        source.name,
+                        current_page,
+                        exc,
+                        len(all_deals),
+                    )
+                    break
+
+                pages_fetched += 1
+                page_deals = _parse_cuelinks_offers(payload, source.name)
+                if not page_deals and pages_fetched > 1:
+                    break
+
+                for deal in page_deals:
+                    if deal.deal_id not in seen_ids:
+                        seen_ids.add(deal.deal_id)
+                        all_deals.append(deal)
+
+                if isinstance(payload, dict) and isinstance(payload.get("meta"), dict):
+                    last_meta = payload["meta"]
+
+                next_page = _next_cuelinks_page(payload, current_page)
+                if next_page is None:
+                    break
+                current_page = next_page
+                current_url = _with_query_page(source.url, current_page)
+
+            if last_meta:
+                logger.info(
+                    "Cuelinks feed '%s': fetched %d page(s) (total=%s, total_pages=%s, items=%d)",
+                    source.name,
+                    pages_fetched,
+                    last_meta.get("total", "?"),
+                    last_meta.get("total_pages", "?"),
+                    len(all_deals),
+                )
+            return all_deals
+
         resp = client.get(source.url, headers=req_headers)
         resp.raise_for_status()
-        if source.type == "cuelinks_offers":
-            return _parse_cuelinks_offers(resp.json(), source.name)
         if source.type == "cheapshark":
             return _parse_cheapshark(resp.json(), source.name)
         if source.type == "json":
