@@ -375,3 +375,8 @@ class TelegramClient:
 
     def delete_message(self, chat_id: str, message_id: int) -> bool:
         return bool(self._post("deleteMessage", {"chat_id": chat_id.strip(), "message_id": int(message_id)}).get("ok"))
+
+    def get_chat_member_count(self, chat_id: str) -> int:
+        res = self._post("getChatMemberCount", {"chat_id": chat_id.strip()}).get("result")
+        return int(res) if isinstance(res, int) else int(str(res or "0"))
+

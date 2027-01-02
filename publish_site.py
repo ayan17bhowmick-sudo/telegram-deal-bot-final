@@ -31,7 +31,7 @@ from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 from typing import Iterable
-from urllib.parse import urlparse
+from urllib.parse import quote_plus, urlparse
 from xml.sax.saxutils import escape as xml_escape
 
 import httpx
@@ -40,6 +40,30 @@ IST = timezone(timedelta(hours=5, minutes=30))
 CARD_WIDTH = 1000
 CARD_HEIGHT = 1500
 MAX_PUBLISHED_DEALS = int(os.getenv("PAGES_MAX_DEALS", "80") or "80")
+WEBSUB_HUB_URL = "https://pubsubhubbub.appspot.com/"
+INDEXNOW_ENDPOINTS: tuple[str, ...] = (
+    "https://api.indexnow.org/indexnow",
+    "https://yandex.com/indexnow",
+)
+
+_BRAND_TIPS: dict[str, tuple[str, str, str]] = {
+    "plum": ("B1G1 (~50% off) + free full-size gift", "Every ~6–8 weeks", "Skip 15–20% off; wait for B1G1 / Big Finale."),
+    "dot & key": ("B1G1 / B2G2 (~50% off)", "Every ~6–8 weeks", "Combine with official prepaid freebie tiers."),
+    "derma co": ("B1G1 / B2G2 (~50% off)", "Every ~6–8 weeks", "B1G1 beats flat 25% unless buying 1 low-ticket item."),
+    "minimalist": ("Flat 15–20% off + free mini/gift", "Quarterly / major sales", "Rarely runs B1G1 — 15–20% off is usually strong."),
+    "nykaa": ("30–55% off (Pink Friday / Hot Pink)", "3–4x/yr + monthly payday", "Compare exact brand D2C price before checking out."),
+    "bella vita": ("Flat 40–60% off / combos", "Frequent / monthly", "Gift sets & combos drop lowest price per ml."),
+    "beardo": ("Flat 50–70% off / ₹699 collections", "Monthly / festive", "Perfume sets regularly hit 50%+ off — avoid MRP."),
+    "the man company": ("Up to 60–70% off / grooming kits", "Monthly / festive", "Combo kits & gift boxes give the best ₹/ml value."),
+    "just herbs": ("Up to 55–75% off + freebies", "Every ~4–6 weeks", "Check ₹/ml on minis vs full-size lip/serum sets."),
+    "earthrhythm": ("Flat 35–50% off / B1G1", "Every ~6–8 weeks", "Strongest savings during brand flash weekends."),
+    "earth rhythm": ("Flat 35–50% off / B1G1", "Every ~6–8 weeks", "Strongest savings during brand flash weekends."),
+    "mamaearth": ("B1G1 (~50% off) + cashback", "Every ~4–6 weeks", "Almost never pay full MRP; B1G1 cycles fast."),
+    "mcaffeine": ("B1G1 / Flat 50% off + gift", "Every ~6–8 weeks", "Check min cart for free full-size gift."),
+    "healthkart": ("Extra 10–25% off on sale price", "Payday / fitness fests", "Compare ₹ per 30g scoop, not tub MRP."),
+    "bombay shaving": ("Flat 40–60% off / kits", "Monthly / festive", "Bundle kits save far more than single items."),
+    "big muscles": ("Extra 10–25% off whey combos", "Payday / fitness fests", "Check effective ₹ per scoop after coupon."),
+}
 
 _SAFE_SLUG_RE = re.compile(r"[^a-zA-Z0-9_-]+")
 _TAG_RE = re.compile(r"<[^>]+>")
@@ -559,6 +583,18 @@ a { color: inherit; }
 .deal-detail img { width: 100%; border-radius: 14px; display: block; border: 1px solid var(--border); }
 .exp-banner { background: #fbe9e9; color: var(--expired); border: 1px solid #ecc6c6; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 14px; }
 .terms { font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+.nav-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 4px; }
+.nav-pill { text-decoration: none; font-size: 13px; font-weight: 600; color: var(--brand); background: #edf5f2; border: 1px solid #c9e0d9; padding: 6px 13px; border-radius: 999px; }
+.nav-pill:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+.share-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-btn { flex: 1 1 140px; text-align: center; text-decoration: none; font-size: 13px; font-weight: 700; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: #fcfaf6; color: var(--ink); }
+.share-btn:hover { border-color: var(--brand); color: var(--brand); }
+.tip-box { background: #edf5f2; border: 1px solid #9cc8bc; border-radius: 14px; padding: 14px 16px; margin: 0 auto 22px; max-width: 780px; font-size: 14px; color: #17362f; }
+.section-h { margin: 34px 0 14px; font-size: 20px; color: var(--brand); }
+.brand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.brand-tile { display: flex; justify-content: space-between; align-items: center; text-decoration: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; font-weight: 700; font-size: 14px; color: var(--brand); }
+.brand-tile:hover { border-color: var(--brand); box-shadow: 0 4px 14px rgba(17,57,50,.08); }
+.brand-count { font-size: 12px; font-weight: 600; color: var(--muted); background: #f3ede2; padding: 3px 8px; border-radius: 999px; }
 footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 40px; padding: 0 16px; }
 """
 
@@ -568,6 +604,99 @@ def _verify_meta_tag(pinterest_verify_code: str) -> str:
     if not code:
         return ""
     return f'<meta name="p:domain_verify" content="{html.escape(code)}"/>'
+
+
+def _tax_slug(name: str) -> str:
+    cleaned = re.sub(r"[^a-z0-9]+", "-", (name or "").lower().replace("&", " and ")).strip("-")
+    return cleaned[:48] or "deals"
+
+
+def _brand_tip(store: str) -> tuple[str, str, str] | None:
+    low = (store or "").strip().lower()
+    for key, val in _BRAND_TIPS.items():
+        if key in low:
+            return val
+    return None
+
+
+def _numeric_inr_price(price_text: str) -> str:
+    if not price_text:
+        return ""
+    m = re.search(r"(?:₹|Rs\.?\s*)(\d[\d,]*(?:\.\d{1,2})?)", price_text, re.IGNORECASE)
+    if not m:
+        return ""
+    return m.group(1).replace(",", "")
+
+
+def _json_ld_tag(obj: dict | list) -> str:
+    raw = json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{raw}</script>'
+
+
+def _social_meta_tags(
+    *,
+    title: str,
+    description: str,
+    url: str,
+    site_name: str,
+    image_url: str = "",
+    og_type: str = "website",
+) -> str:
+    lines = [
+        f'<meta property="og:site_name" content="{html.escape(site_name)}"/>',
+        f'<meta property="og:title" content="{html.escape(title)}"/>',
+        f'<meta property="og:description" content="{html.escape(description[:158])}"/>',
+        f'<meta property="og:type" content="{html.escape(og_type)}"/>',
+        f'<meta property="og:url" content="{html.escape(url)}"/>',
+        '<meta name="twitter:card" content="summary_large_image"/>' if image_url else '<meta name="twitter:card" content="summary"/>',
+        f'<meta name="twitter:title" content="{html.escape(title)}"/>',
+        f'<meta name="twitter:description" content="{html.escape(description[:158])}"/>',
+    ]
+    if image_url:
+        lines.append(f'<meta property="og:image" content="{html.escape(image_url)}"/>')
+        lines.append(f'<meta name="twitter:image" content="{html.escape(image_url)}"/>')
+    return "\n  ".join(lines)
+
+
+def _deal_card_html(d: SiteDeal, *, prefix: str = "") -> str:
+    img_tag = (
+        f'<a href="{prefix}deals/{html.escape(d.slug)}.html"><img src="{prefix}cards/{html.escape(d.slug)}.png" alt="{html.escape(d.title)}" loading="lazy"/></a>'
+        if d.card_filename
+        else ""
+    )
+    status_pill = (
+        '<span class="badge-exp">Ended</span>'
+        if d.expired
+        else (
+            f'<span class="badge-live">{d.discount_percent}% OFF</span>'
+            if d.discount_percent
+            else '<span class="badge-live">Live</span>'
+        )
+    )
+    price_html = f'<div class="price">{html.escape(d.price_text)}</div>' if d.price_text else ""
+    code_html = f'<div><span class="code-pill">{html.escape(d.coupon_code)}</span></div>' if d.coupon_code else ""
+    btn_lbl = "View Details" if d.expired else "View Offer &rarr;"
+    return (
+        f'<article class="card" data-cat="{html.escape(d.category)}">'
+        f"{img_tag}"
+        f'<div class="card-body">'
+        f'<div class="meta-row"><span>{html.escape(d.store)} &middot; {html.escape(d.category)}</span>{status_pill}</div>'
+        f'<h2><a href="{prefix}deals/{html.escape(d.slug)}.html">{html.escape(d.title)}</a></h2>'
+        f"{price_html}{code_html}"
+        f'<div style="font-size:12px;color:#5a6863;">{html.escape(_format_expiry_label(d.end_date))}</div>'
+        f'<a class="btn" href="{prefix}deals/{html.escape(d.slug)}.html">{btn_lbl}</a>'
+        f"</div></article>"
+    )
+
+
+def _pick_default_og_image(deals: list[SiteDeal], *, base_url: str) -> str:
+    for d in deals:
+        if not d.expired and d.card_filename:
+            return f"{base_url}/cards/{d.card_filename}"
+    for d in deals:
+        if d.card_filename:
+            return f"{base_url}/cards/{d.card_filename}"
+    return ""
 
 
 def _render_index_html(
@@ -584,34 +713,50 @@ def _render_index_html(
     chips = ['<button class="chip active" data-cat="ALL">All</button>'] + [
         f'<button class="chip" data-cat="{html.escape(c)}">{html.escape(c)}</button>' for c in categories
     ]
-
-    cards_html: list[str] = []
+    cat_pills = "".join(
+        f'<a class="nav-pill" href="categories/{html.escape(_tax_slug(c))}.html">{html.escape(c)} Deals</a>'
+        for c in categories
+    )
+    store_counts: dict[str, int] = {}
     for d in deals:
-        img_tag = f'<a href="deals/{html.escape(d.slug)}.html"><img src="cards/{html.escape(d.slug)}.png" alt="{html.escape(d.title)}" loading="lazy"/></a>' if d.card_filename else ""
-        status_pill = '<span class="badge-exp">Ended</span>' if d.expired else (
-            f'<span class="badge-live">{d.discount_percent}% OFF</span>' if d.discount_percent else '<span class="badge-live">Live</span>'
-        )
-        price_html = f'<div class="price">{html.escape(d.price_text)}</div>' if d.price_text else ""
-        code_html = f'<div><span class="code-pill">{html.escape(d.coupon_code)}</span></div>' if d.coupon_code else ""
-        btn_lbl = "View Details" if d.expired else "View Offer &rarr;"
-        cards_html.append(
-            f'<article class="card" data-cat="{html.escape(d.category)}">'
-            f"{img_tag}"
-            f'<div class="card-body">'
-            f'<div class="meta-row"><span>{html.escape(d.store)} &middot; {html.escape(d.category)}</span>{status_pill}</div>'
-            f'<h2><a href="deals/{html.escape(d.slug)}.html">{html.escape(d.title)}</a></h2>'
-            f"{price_html}{code_html}"
-            f'<div style="font-size:12px;color:#5a6863;">{html.escape(_format_expiry_label(d.end_date))}</div>'
-            f'<a class="btn" href="deals/{html.escape(d.slug)}.html">{btn_lbl}</a>'
-            f"</div></article>"
-        )
+        if d.store and d.store.lower() not in {"india store", "deals"}:
+            store_counts[d.store] = store_counts.get(d.store, 0) + 1
+    top_brands = sorted(store_counts.items(), key=lambda kv: (-kv[1], kv[0].lower()))[:8]
+    brand_pills = "".join(
+        f'<a class="nav-pill" href="brands/{html.escape(_tax_slug(name))}.html">{html.escape(name)} ({cnt})</a>'
+        for name, cnt in top_brands
+    )
 
-    grid_html = "\n".join(cards_html) or '<p style="text-align:center;color:#5a6863;">Fresh verified deals are added automatically every 30 minutes.</p>'
+    grid_html = "\n".join(_deal_card_html(d) for d in deals) or '<p style="text-align:center;color:#5a6863;">Fresh verified deals are added automatically every 30 minutes.</p>'
     if deals:
         latest_dt = max(_parse_utc(d.posted_at_utc) for d in deals)
         updated = latest_dt.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
     else:
         updated = "Pending first drop"
+
+    desc = (
+        f"Daily verified skincare, perfume, grooming & wellness deals in India. "
+        f"Official multi-use brand coupons & B1G1 alerts updated automatically on Telegram {clean_handle}."
+    )
+    og_img = _pick_default_og_image(deals, base_url=base_url)
+    ld_graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Organization",
+                "name": channel_title,
+                "url": f"{base_url}/",
+                "sameAs": [tg_url],
+            },
+            {
+                "@type": "WebSite",
+                "name": channel_title,
+                "url": f"{base_url}/",
+                "description": desc,
+                "inLanguage": "en-IN",
+            },
+        ],
+    }
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -619,10 +764,13 @@ def _render_index_html(
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>{html.escape(channel_title)} — Verified B1G1, Coupons &amp; Drops</title>
-  <meta name="description" content="Daily verified skincare, perfume, grooming &amp; wellness deals in India. Official multi-use brand coupons &amp; B1G1 alerts updated automatically on Telegram {html.escape(clean_handle)}."/>
+  <meta name="description" content="{html.escape(desc)}"/>
   <link rel="canonical" href="{html.escape(base_url)}/"/>
   <link rel="alternate" type="application/rss+xml" title="{html.escape(channel_title)} RSS" href="{html.escape(base_url)}/feed.xml"/>
+  <link rel="alternate" type="application/feed+json" title="{html.escape(channel_title)} JSON Feed" href="{html.escape(base_url)}/feed.json"/>
+  {_social_meta_tags(title=channel_title, description=desc, url=f"{base_url}/", site_name=channel_title, image_url=og_img)}
   {_verify_meta_tag(pinterest_verify_code)}
+  {_json_ld_tag(ld_graph)}
   <style>{_BASE_CSS}</style>
 </head>
 <body>
@@ -634,15 +782,18 @@ def _render_index_html(
     <section class="hero">
       <h1>{html.escape(channel_title)}</h1>
       <p>Automated, verified skincare, fragrance, grooming &amp; wellness offers in India. Official brand codes only &mdash; updated every 30 minutes with live expiry labels.</p>
-      <div style="margin:16px 0 6px;">
-        <a class="btn btn-gold" href="tools.html" style="font-size:13px;padding:9px 18px;border-radius:999px;">&#129518; Free Price/ml Calculator &amp; Sale Calendar &rarr;</a>
+      <div class="nav-links" style="margin:16px 0 8px;">
+        <a class="btn btn-gold" href="tools.html" style="font-size:13px;padding:9px 18px;border-radius:999px;margin-top:0;">&#129518; Free Price/ml Calculator &amp; Sale Calendar</a>
+        <a class="nav-pill" href="brands/index.html" style="padding:9px 16px;">All Brands ({len(store_counts)})</a>
       </div>
+      <div class="nav-links">{cat_pills}</div>
       <div class="filters">{"".join(chips)}</div>
     </section>
     <section class="grid" id="grid">{grid_html}</section>
+    {f'<section style="margin-top:34px;text-align:center;"><h2 class="section-h" style="margin-bottom:10px;">Popular Brands Tracked</h2><div class="nav-links">{brand_pills}<a class="nav-pill" href="brands/index.html">View All &rarr;</a></div></section>' if brand_pills else ''}
   </main>
   <footer>
-    Updated {html.escape(updated)} &middot; <a href="tools.html">Calculator &amp; Sale Calendar</a> &middot; <a href="feed.xml">RSS Feed</a> &middot; <a href="deals.json">JSON</a> &middot; <a href="{html.escape(tg_url)}" target="_blank" rel="noopener">Telegram {html.escape(clean_handle)}</a><br/>
+    Updated {html.escape(updated)} &middot; <a href="brands/index.html">Brands</a> &middot; <a href="tools.html">Calculator &amp; Sale Calendar</a> &middot; <a href="feed.xml">RSS Feed</a> &middot; <a href="feed.json">JSON Feed</a> &middot; <a href="deals.json">API JSON</a> &middot; <a href="{html.escape(tg_url)}" target="_blank" rel="noopener">Telegram {html.escape(clean_handle)}</a><br/>
     Multi-use brand codes; min. cart, T&amp;C &amp; expiry apply. This site contains affiliate links.
   </footer>
   <script>
@@ -668,10 +819,11 @@ def _render_deal_html(
     handle: str,
     tg_url: str,
     pinterest_verify_code: str,
+    related_deals: list[SiteDeal] | None = None,
 ) -> str:
     clean_handle = handle if handle.startswith("@") else f"@{handle}"
     page_url = f"{base_url}/deals/{deal.slug}.html"
-    og_img = f'<meta property="og:image" content="{html.escape(base_url)}/cards/{html.escape(deal.slug)}.png"/>' if deal.card_filename else ""
+    og_img_url = f"{base_url}/cards/{deal.slug}.png" if deal.card_filename else ""
     img_block = f'<img src="../cards/{html.escape(deal.slug)}.png" alt="{html.escape(deal.title)}"/>' if deal.card_filename else ""
     has_card_cls = " has-card" if deal.card_filename else ""
     exp_banner = '<div class="exp-banner">&#10060; This offer has ended. Join Telegram below for today&rsquo;s live drops!</div>' if deal.expired else ""
@@ -691,7 +843,54 @@ def _render_deal_html(
         if deal.expired
         else f'<a class="btn" href="{html.escape(deal.affiliate_url)}" target="_blank" rel="nofollow sponsored noopener">Grab Deal at {html.escape(deal.store)} &rarr;</a>'
     )
+    share_msg = f"{deal.title} ({deal.store}) — live skincare & grooming alerts on {clean_handle}: {page_url}"
+    wa_href = f"https://wa.me/?text={quote_plus(share_msg)}"
+    tg_share_href = f"https://t.me/share/url?url={quote_plus(tg_url)}&text={quote_plus(f'{deal.title} ({deal.store}) — Live alerts on {clean_handle}')}"
+
+    brand_slug = _tax_slug(deal.store)
+    cat_slug = _tax_slug(deal.category)
+    brand_link_html = (
+        f'<a href="../brands/{html.escape(brand_slug)}.html" style="color:#113932;font-weight:600;text-decoration:none;">{html.escape(deal.store)}</a>'
+        if deal.store and deal.store.lower() not in {"india store", "deals"}
+        else html.escape(deal.store)
+    )
+    cat_link_html = f'<a href="../categories/{html.escape(cat_slug)}.html" style="color:#113932;font-weight:600;text-decoration:none;">{html.escape(deal.category)}</a>'
+
+    related_html = ""
+    if related_deals:
+        rcards = "\n".join(_deal_card_html(r, prefix="../") for r in related_deals[:4])
+        related_html = f'<section style="max-width:980px;margin:34px auto 0;"><h2 class="section-h">More {html.escape(deal.category)} &amp; {html.escape(deal.store)} Offers</h2><div class="grid">{rcards}</div></section>'
+
     desc_meta = f"{deal.store} — {deal.title}. {_format_expiry_label(deal.end_date)}. Live alerts on Telegram {clean_handle}."
+    offer_ld: dict = {
+        "@type": "Offer",
+        "name": deal.title,
+        "url": page_url,
+        "seller": {"@type": "Organization", "name": deal.store},
+        "availability": "https://schema.org/Discontinued" if deal.expired else "https://schema.org/InStock",
+        "description": desc_meta[:240],
+    }
+    num_price = _numeric_inr_price(deal.price_text)
+    if num_price:
+        offer_ld["priceCurrency"] = "INR"
+        offer_ld["price"] = num_price
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", deal.end_date or ""):
+        offer_ld["validThrough"] = f"{deal.end_date}T23:59:59+05:30"
+
+    ld_graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "All Deals", "item": f"{base_url}/"},
+                    {"@type": "ListItem", "position": 2, "name": deal.category, "item": f"{base_url}/categories/{cat_slug}.html"},
+                    {"@type": "ListItem", "position": 3, "name": deal.title, "item": page_url},
+                ],
+            },
+            offer_ld,
+        ],
+    }
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -700,12 +899,10 @@ def _render_deal_html(
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>{html.escape(deal.title)} ({html.escape(deal.store)}) | {html.escape(channel_title)}</title>
   <meta name="description" content="{html.escape(desc_meta[:158])}"/>
-  <meta property="og:title" content="{html.escape(deal.title)}"/>
-  <meta property="og:description" content="{html.escape(desc_meta[:158])}"/>
-  <meta property="og:type" content="article"/>
-  {og_img}
+  {_social_meta_tags(title=f"{deal.title} ({deal.store})", description=desc_meta, url=page_url, site_name=channel_title, image_url=og_img_url, og_type="article")}
   <link rel="canonical" href="{html.escape(page_url)}"/>
   {_verify_meta_tag(pinterest_verify_code)}
+  {_json_ld_tag(ld_graph)}
   <style>{_BASE_CSS}</style>
 </head>
 <body>
@@ -714,7 +911,7 @@ def _render_deal_html(
     <a href="{html.escape(tg_url)}" target="_blank" rel="noopener">Join Free &rarr;</a>
   </div>
   <main class="wrap">
-    <p style="margin:0 0 14px;font-size:13px;"><a href="../index.html" style="color:#113932;font-weight:600;text-decoration:none;">&larr; All Deals</a></p>
+    <p style="margin:0 0 14px;font-size:13px;"><a href="../index.html" style="color:#113932;font-weight:600;text-decoration:none;">&larr; All Deals</a> &middot; {cat_link_html} &middot; {brand_link_html}</p>
     <article class="deal-detail{has_card_cls}">
       {img_block}
       <div style="display:flex;flex-direction:column;gap:12px;">
@@ -728,12 +925,147 @@ def _render_deal_html(
           {cta_btn}
           <a class="btn btn-ghost" href="{html.escape(tg_url)}" target="_blank" rel="noopener">Get Instant Telegram Alerts ({html.escape(clean_handle)})</a>
         </div>
+        <div class="share-row">
+          <a class="share-btn" href="{html.escape(wa_href)}" target="_blank" rel="noopener">Share on WhatsApp</a>
+          <a class="share-btn" href="{html.escape(tg_share_href)}" target="_blank" rel="noopener">Share on Telegram</a>
+        </div>
         {terms_block}
         <div style="font-size:11px;color:#6c7772;">Multi-use brand codes; min. cart, T&amp;C &amp; expiry apply. Contains affiliate links.</div>
       </div>
     </article>
+    {related_html}
   </main>
-  <footer><a href="../index.html">{html.escape(channel_title)}</a> &middot; <a href="../feed.xml">RSS Feed</a></footer>
+  <footer><a href="../index.html">{html.escape(channel_title)}</a> &middot; <a href="../brands/index.html">All Brands</a> &middot; <a href="../tools.html">Calculator</a> &middot; <a href="../feed.xml">RSS Feed</a></footer>
+</body>
+</html>
+"""
+
+
+def _render_collection_html(
+    *,
+    heading: str,
+    meta_title: str,
+    description: str,
+    canonical_url: str,
+    deals: list[SiteDeal],
+    base_url: str,
+    channel_title: str,
+    handle: str,
+    tg_url: str,
+    pinterest_verify_code: str,
+    breadcrumb_label: str,
+    tip_html: str = "",
+    extra_pills_html: str = "",
+) -> str:
+    clean_handle = handle if handle.startswith("@") else f"@{handle}"
+    active = [d for d in deals if not d.expired]
+    ended = [d for d in deals if d.expired]
+    active_grid = "\n".join(_deal_card_html(d, prefix="../") for d in active) or (
+        f'<p style="text-align:center;color:#5a6863;grid-column:1/-1;">No active offers right now &mdash; join <a href="{html.escape(tg_url)}" target="_blank" rel="noopener" style="color:#113932;font-weight:700;">{html.escape(clean_handle)}</a> to get pinged the minute the next drop goes live.</p>'
+    )
+    ended_section = (
+        f'<h2 class="section-h">Recently Ended Offers (Price History)</h2><section class="grid">{chr(10).join(_deal_card_html(d, prefix="../") for d in ended[:12])}</section>'
+        if ended
+        else ""
+    )
+    og_img = _pick_default_og_image(deals, base_url=base_url)
+    ld_graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "All Deals", "item": f"{base_url}/"},
+                    {"@type": "ListItem", "position": 2, "name": breadcrumb_label, "item": canonical_url},
+                ],
+            },
+            {
+                "@type": "CollectionPage",
+                "name": meta_title,
+                "description": description,
+                "url": canonical_url,
+                "inLanguage": "en-IN",
+            },
+        ],
+    }
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>{html.escape(meta_title)}</title>
+  <meta name="description" content="{html.escape(description[:158])}"/>
+  {_social_meta_tags(title=meta_title, description=description, url=canonical_url, site_name=channel_title, image_url=og_img)}
+  <link rel="canonical" href="{html.escape(canonical_url)}"/>
+  {_verify_meta_tag(pinterest_verify_code)}
+  {_json_ld_tag(ld_graph)}
+  <style>{_BASE_CSS}</style>
+</head>
+<body>
+  <div class="top-cta">
+    <span>Get instant {html.escape(breadcrumb_label)} alerts on Telegram ({html.escape(clean_handle)})</span>
+    <a href="{html.escape(tg_url)}" target="_blank" rel="noopener">Join Free Channel &rarr;</a>
+  </div>
+  <main class="wrap">
+    <p style="margin:0 0 12px;font-size:13px;"><a href="../index.html" style="color:#113932;font-weight:600;text-decoration:none;">&larr; All Deals</a> &middot; <a href="../brands/index.html" style="color:#113932;font-weight:600;text-decoration:none;">All Brands</a> &middot; <a href="../tools.html" style="color:#113932;font-weight:600;text-decoration:none;">Price/ml Calculator</a></p>
+    <section class="hero" style="padding:10px 4px 18px;">
+      <h1>{html.escape(heading)}</h1>
+      <p>{html.escape(description)}</p>
+      {f'<div class="nav-links" style="margin-top:14px;">{extra_pills_html}</div>' if extra_pills_html else ''}
+    </section>
+    {tip_html}
+    <h2 class="section-h">Active Offers ({len(active)})</h2>
+    <section class="grid">{active_grid}</section>
+    {ended_section}
+  </main>
+  <footer><a href="../index.html">{html.escape(channel_title)}</a> &middot; <a href="../brands/index.html">Brands</a> &middot; <a href="../tools.html">Calculator</a> &middot; <a href="../feed.xml">RSS Feed</a> &middot; <a href="{html.escape(tg_url)}" target="_blank" rel="noopener">Telegram {html.escape(clean_handle)}</a><br/>Multi-use brand codes; min. cart, T&amp;C &amp; expiry apply. Contains affiliate links.</footer>
+</body>
+</html>
+"""
+
+
+def _render_brands_index_html(
+    brand_groups: list[tuple[str, str, list[SiteDeal]]],
+    *,
+    base_url: str,
+    channel_title: str,
+    handle: str,
+    tg_url: str,
+    pinterest_verify_code: str,
+) -> str:
+    clean_handle = handle if handle.startswith("@") else f"@{handle}"
+    canonical_url = f"{base_url}/brands/index.html"
+    desc = f"Browse Indian skincare, fragrance, grooming & wellness coupon pages by brand. Live alerts updated every 30 min on Telegram {clean_handle}."
+    tiles = "\n".join(
+        f'<a class="brand-tile" href="{html.escape(slug)}.html"><span>{html.escape(name)}</span><span class="brand-count">{sum(1 for d in ds if not d.expired)} live</span></a>'
+        for name, slug, ds in brand_groups
+    )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>All Brands — Coupons, B1G1 &amp; Sale Alerts | {html.escape(channel_title)}</title>
+  <meta name="description" content="{html.escape(desc[:158])}"/>
+  {_social_meta_tags(title=f"All Brands | {channel_title}", description=desc, url=canonical_url, site_name=channel_title)}
+  <link rel="canonical" href="{html.escape(canonical_url)}"/>
+  {_verify_meta_tag(pinterest_verify_code)}
+  <style>{_BASE_CSS}</style>
+</head>
+<body>
+  <div class="top-cta">
+    <span>Never miss a brand sale drop &mdash; join {html.escape(clean_handle)} on Telegram</span>
+    <a href="{html.escape(tg_url)}" target="_blank" rel="noopener">Join Free &rarr;</a>
+  </div>
+  <main class="wrap">
+    <p style="margin:0 0 12px;font-size:13px;"><a href="../index.html" style="color:#113932;font-weight:600;text-decoration:none;">&larr; All Deals</a> &middot; <a href="../tools.html" style="color:#113932;font-weight:600;text-decoration:none;">Price/ml Calculator</a></p>
+    <section class="hero">
+      <h1>Tracked Brands Directory</h1>
+      <p>Every Indian D2C skincare, perfume, grooming &amp; wellness brand tracked automatically every 30 minutes.</p>
+    </section>
+    <section class="brand-grid">{tiles}</section>
+  </main>
+  <footer><a href="../index.html">{html.escape(channel_title)}</a> &middot; <a href="../tools.html">Calculator</a> &middot; <a href="../feed.xml">RSS Feed</a> &middot; <a href="{html.escape(tg_url)}" target="_blank" rel="noopener">Telegram {html.escape(clean_handle)}</a></footer>
 </body>
 </html>
 """
@@ -788,10 +1120,12 @@ def _render_rss_xml(
         )
 
     return f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>{xml_escape(channel_title)}</title>
     <link>{xml_escape(base_url)}/</link>
+    <atom:link href="{xml_escape(base_url)}/feed.xml" rel="self" type="application/rss+xml"/>
+    <atom:link href="{xml_escape(WEBSUB_HUB_URL)}" rel="hub"/>
     <description>{xml_escape(f'Verified Indian skincare, fragrance & grooming deals. Live alerts on Telegram {clean_handle}.')}</description>
     <language>en-in</language>
     <lastBuildDate>{xml_escape(now_rfc)}</lastBuildDate>
@@ -808,18 +1142,46 @@ def _render_tools_html(
     handle: str,
     tg_url: str,
     pinterest_verify_code: str,
+    og_image_url: str = "",
 ) -> str:
     clean_handle = handle if handle.startswith("@") else f"@{handle}"
     page_url = f"{base_url}/tools.html"
+    desc = "Free calculator to compare mini vs jumbo skincare, sunscreen, perfume & whey packs in ₹/ml and ₹/month, plus a typical Indian brand sale calendar (Plum, Nykaa, Dot & Key, Minimalist, Bella Vita, Beardo)."
+    ld_graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "All Deals", "item": f"{base_url}/"},
+                    {"@type": "ListItem", "position": 2, "name": "Price/ml Calculator & Sale Calendar", "item": page_url},
+                ],
+            },
+            {
+                "@type": "WebApplication",
+                "name": "Indian Skincare Price-per-ml Calculator & Sale Calendar",
+                "url": page_url,
+                "applicationCategory": "ShoppingApplication",
+                "operatingSystem": "All",
+                "description": desc,
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+            },
+        ],
+    }
+    share_tool_msg = f"Free Indian Skincare Price/ml Calculator & Brand Sale Calendar (Plum, Nykaa, Dot & Key, Minimalist, Beardo): {page_url}"
+    wa_tool_href = f"https://wa.me/?text={quote_plus(share_tool_msg)}"
+    tg_tool_href = f"https://t.me/share/url?url={quote_plus(page_url)}&text={quote_plus('Free Skincare Price/ml Calculator & Brand Sale Calendar — alerts on ' + clean_handle)}"
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>Indian Skincare Price-per-ml Calculator &amp; Sale Calendar | {html.escape(channel_title)}</title>
-  <meta name="description" content="Free calculator to compare mini vs jumbo skincare, sunscreen, perfume &amp; whey packs in ₹/ml and ₹/month, plus a typical Indian brand sale calendar (Plum, Nykaa, Dot &amp; Key, Minimalist, Bella Vita, Beardo)."/>
+  <meta name="description" content="{html.escape(desc)}"/>
+  {_social_meta_tags(title="Indian Skincare Price-per-ml Calculator & Sale Calendar", description=desc, url=page_url, site_name=channel_title, image_url=og_image_url)}
   <link rel="canonical" href="{html.escape(page_url)}"/>
   {_verify_meta_tag(pinterest_verify_code)}
+  {_json_ld_tag(ld_graph)}
   <style>
     {_BASE_CSS}
     .tool-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; margin-bottom: 22px; }}
@@ -915,10 +1277,14 @@ def _render_tools_html(
       <h2 style="margin-bottom:6px;">Want Instant Alerts When Brands Hit Their Sale Floor?</h2>
       <p class="sub" style="margin-bottom:14px;">Our free automated bot checks Cuelinks offers every 30 minutes, posts verified T&amp;C + official codes, and marks ended deals clearly.</p>
       <a class="btn" href="{html.escape(tg_url)}" target="_blank" rel="noopener">Join {html.escape(clean_handle)} Free on Telegram &rarr;</a>
+      <div class="share-row" style="max-width:420px;margin:14px auto 0;">
+        <a class="share-btn" href="{html.escape(wa_tool_href)}" target="_blank" rel="noopener">Share Tool on WhatsApp</a>
+        <a class="share-btn" href="{html.escape(tg_tool_href)}" target="_blank" rel="noopener">Share Tool on Telegram</a>
+      </div>
     </section>
   </main>
   <footer>
-    <a href="index.html">{html.escape(channel_title)}</a> &middot; <a href="feed.xml">RSS Feed</a> &middot; <a href="{html.escape(tg_url)}" target="_blank" rel="noopener">Telegram {html.escape(clean_handle)}</a><br/>
+    <a href="index.html">{html.escape(channel_title)}</a> &middot; <a href="brands/index.html">Brands</a> &middot; <a href="feed.xml">RSS Feed</a> &middot; <a href="{html.escape(tg_url)}" target="_blank" rel="noopener">Telegram {html.escape(clean_handle)}</a><br/>
     Free utility tool &middot; No sign-up required. Share with friends who love saving on skincare.
   </footer>
   <script>
@@ -1008,12 +1374,18 @@ def _render_tools_html(
 def _render_deals_json(deals: list[SiteDeal], *, base_url: str, handle: str) -> str:
     """Export clean public JSON (zero secrets) for future Cloudflare Worker /plum bot commands."""
     clean_handle = handle if handle.startswith("@") else f"@{handle}"
+    latest_ts = max((d.posted_at_utc for d in deals if d.posted_at_utc), default="")
     payload = {
         "channel": clean_handle,
         "channel_url": f"https://t.me/{clean_handle.lstrip('@')}",
         "site_url": f"{base_url}/",
         "tools_url": f"{base_url}/tools.html",
+        "brands_url": f"{base_url}/brands/index.html",
+        "feed_url": f"{base_url}/feed.xml",
+        "json_feed_url": f"{base_url}/feed.json",
+        "updated_at_utc": latest_ts,
         "count": len(deals),
+        "active_count": sum(1 for d in deals if not d.expired),
         "deals": [
             {
                 "id": d.deal_id,
@@ -1029,6 +1401,7 @@ def _render_deals_json(deals: list[SiteDeal], *, base_url: str, handle: str) -> 
                 "affiliate_url": d.affiliate_url,
                 "page_url": f"{base_url}/deals/{d.slug}.html",
                 "card_url": f"{base_url}/cards/{d.card_filename}" if d.card_filename else "",
+                "brand_url": f"{base_url}/brands/{_tax_slug(d.store)}.html" if d.store else "",
             }
             for d in deals
         ],
@@ -1036,13 +1409,110 @@ def _render_deals_json(deals: list[SiteDeal], *, base_url: str, handle: str) -> 
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
 
-def _render_sitemap_xml(deals: list[SiteDeal], *, base_url: str) -> str:
+def _render_feed_json(
+    deals: list[SiteDeal],
+    *,
+    base_url: str,
+    channel_title: str,
+    handle: str,
+) -> str:
+    """Build valid JSON Feed 1.1 for modern aggregators & feed readers."""
+    clean_handle = handle if handle.startswith("@") else f"@{handle}"
+    active = [d for d in deals if not d.expired]
+    items = []
+    for d in active:
+        summary_parts = [f"{d.store}: {d.title}."]
+        if d.price_text:
+            summary_parts.append(f"Price: {d.price_text}.")
+        if d.coupon_code:
+            summary_parts.append(f"Code: {d.coupon_code}.")
+        summary_parts.append(_format_expiry_label(d.end_date) + ".")
+        summary_parts.append(f"Live alerts on Telegram {clean_handle}.")
+        item: dict = {
+            "id": f"{base_url}/deals/{d.slug}.html",
+            "url": f"{base_url}/deals/{d.slug}.html",
+            "title": d.title,
+            "content_text": " ".join(summary_parts),
+            "date_published": _parse_utc(d.posted_at_utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "tags": [d.category, d.store] if d.store else [d.category],
+        }
+        if d.card_filename:
+            item["image"] = f"{base_url}/cards/{d.card_filename}"
+        items.append(item)
+
+    payload = {
+        "version": "https://jsonfeed.org/version/1.1",
+        "title": channel_title,
+        "home_page_url": f"{base_url}/",
+        "feed_url": f"{base_url}/feed.json",
+        "description": f"Verified Indian skincare, fragrance & grooming deals. Live alerts on Telegram {clean_handle}.",
+        "language": "en-IN",
+        "items": items,
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+
+
+def _render_llms_txt(
+    *,
+    base_url: str,
+    channel_title: str,
+    handle: str,
+    tg_url: str,
+    brand_groups: list[tuple[str, str, list[SiteDeal]]],
+    categories: list[str],
+    active_count: int,
+) -> str:
+    """Concise factual directory for AI search engines (ChatGPT Search, Perplexity, Gemini, Claude)."""
+    clean_handle = handle if handle.startswith("@") else f"@{handle}"
+    lines = [
+        f"# {channel_title}",
+        "",
+        f"> Free automated Indian skincare, fragrance, grooming & wellness deals hub ({active_count} active offers right now). Official multi-use brand coupon codes only, with live expiry tracking. Instant alerts are posted to Telegram at {tg_url} ({clean_handle}).",
+        "",
+        "## Primary Links",
+        f"- [Telegram Channel ({clean_handle})]({tg_url}): Live deal alerts every 30 minutes (free, public).",
+        f"- [Live Deals Hub]({base_url}/): Filterable grid of verified Indian skincare, perfume, grooming & wellness offers.",
+        f"- [Price-per-ml Calculator & Sale Calendar]({base_url}/tools.html): Free tool comparing mini vs jumbo packs in INR/ml and Indian brand sale cycles.",
+        f"- [All Tracked Brands]({base_url}/brands/index.html): Dedicated coupon & offer pages per brand.",
+        f"- [Public JSON API]({base_url}/deals.json): Structured live deal list (no auth required).",
+        f"- [RSS 2.0 Feed]({base_url}/feed.xml): Active deals RSS with WebSub.",
+        f"- [JSON Feed 1.1]({base_url}/feed.json): Active deals JSON Feed.",
+        "",
+        "## Categories",
+    ]
+    for c in categories:
+        lines.append(f"- [{c} Deals]({base_url}/categories/{_tax_slug(c)}.html)")
+    lines.extend(["", "## Top Tracked Brands"])
+    for name, slug, ds in brand_groups[:25]:
+        live_n = sum(1 for d in ds if not d.expired)
+        lines.append(f"- [{name}]({base_url}/brands/{slug}.html): {live_n} active offer(s)")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _render_sitemap_xml(
+    deals: list[SiteDeal],
+    *,
+    base_url: str,
+    brand_groups: list[tuple[str, str, list[SiteDeal]]] | None = None,
+    categories: list[str] | None = None,
+) -> str:
     latest_dt = max((_parse_utc(d.posted_at_utc) for d in deals), default=datetime(2026, 1, 1, tzinfo=timezone.utc))
     today = latest_dt.strftime("%Y-%m-%d")
     urls = [
         f"  <url><loc>{xml_escape(base_url)}/</loc><lastmod>{today}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>",
         f"  <url><loc>{xml_escape(base_url)}/tools.html</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>",
+        f"  <url><loc>{xml_escape(base_url)}/brands/index.html</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>",
     ]
+    for c in categories or []:
+        urls.append(
+            f"  <url><loc>{xml_escape(base_url)}/categories/{xml_escape(_tax_slug(c))}.html</loc><lastmod>{today}</lastmod><changefreq>hourly</changefreq><priority>0.8</priority></url>"
+        )
+    for _, b_slug, b_deals in brand_groups or []:
+        b_dt = max((_parse_utc(d.posted_at_utc) for d in b_deals), default=latest_dt).strftime("%Y-%m-%d")
+        urls.append(
+            f"  <url><loc>{xml_escape(base_url)}/brands/{xml_escape(b_slug)}.html</loc><lastmod>{b_dt}</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>"
+        )
     for d in deals:
         lastmod = _parse_utc(d.posted_at_utc).strftime("%Y-%m-%d")
         prio = "0.4" if d.expired else "0.8"
@@ -1084,26 +1554,63 @@ def _ping_indexnow(
     if not host:
         return 0
 
+    batch = fresh[:500]
     payload = {
         "host": host,
         "key": key,
         "keyLocation": f"{base_url}/{key}.txt",
-        "urlList": fresh[:500],
+        "urlList": batch,
     }
     own = http_client is None
     client = http_client or httpx.Client(timeout=15.0)
     try:
-        resp = client.post("https://api.indexnow.org/indexnow", json=payload)
-        if resp.status_code in (200, 202):
-            already.update(fresh[:500])
-            tracker_path.write_text(json.dumps(sorted(already)[-2000:], indent=2), encoding="utf-8")
-            print(f"IndexNow ping accepted (HTTP {resp.status_code}) for {len(fresh[:500])} new URL(s).")
-            return len(fresh[:500])
-        print(f"IndexNow ping deferred (HTTP {resp.status_code}): will retry after Pages propagates.")
+        for endpoint in INDEXNOW_ENDPOINTS:
+            try:
+                resp = client.post(endpoint, json=payload)
+            except Exception as exc:
+                print(f"IndexNow ping skipped for {endpoint}: {exc}")
+                continue
+            if resp.status_code in (200, 202):
+                already.update(batch)
+                tracker_path.write_text(json.dumps(sorted(already)[-2000:], indent=2), encoding="utf-8")
+                print(f"IndexNow ping accepted by {endpoint} (HTTP {resp.status_code}) for {len(batch)} new URL(s).")
+                return len(batch)
+            if resp.status_code != 403:
+                print(f"IndexNow ping deferred ({endpoint} HTTP {resp.status_code}).")
+                return 0
+        print("IndexNow ping deferred (HTTP 403 on all endpoints): will retry after Pages propagates.")
         return 0
+    finally:
+        if own:
+            client.close()
+
+
+def _ping_websub(
+    *,
+    feed_url: str,
+    active_slugs: list[str],
+    tracker_path: Path,
+    http_client: httpx.Client | None = None,
+) -> bool:
+    """Ping free Google WebSub/PubSubHubbub hub when active deal set changes."""
+    digest = hashlib.sha256("|".join(sorted(active_slugs)).encode("utf-8")).hexdigest()
+    prev = tracker_path.read_text(encoding="utf-8").strip() if tracker_path.exists() else ""
+    if prev == digest or not active_slugs:
+        return False
+
+    own = http_client is None
+    client = http_client or httpx.Client(timeout=12.0)
+    try:
+        resp = client.post(WEBSUB_HUB_URL, data={"hub.mode": "publish", "hub.url": feed_url})
+        if resp.status_code in (200, 202, 204):
+            tracker_path.write_text(digest, encoding="utf-8")
+            print(f"WebSub hub ping accepted (HTTP {resp.status_code}) for {len(active_slugs)} active deal(s).")
+            return True
+        print(f"WebSub hub ping deferred (HTTP {resp.status_code}).")
+        return False
     except Exception as exc:
-        print(f"IndexNow ping skipped: {exc}")
-        return 0
+        print(f"WebSub hub ping skipped: {exc}")
+        return False
     finally:
         if own:
             client.close()
@@ -1126,11 +1633,12 @@ def publish_site(
     channel_handle: str = "@dailyhotdeals_in",
     pinterest_verify_code: str = "",
     indexnow_enabled: bool = False,
+    websub_enabled: bool = False,
     cuelinks_only: bool = True,
     min_posted_utc: str = "",
     http_client: httpx.Client | None = None,
 ) -> dict[str, int]:
-    """Generate static site, optional 1000x1500 cards, tools.html, deals.json, RSS 2.0, sitemap, robots, and IndexNow file."""
+    """Generate static site, brand/category hubs, optional 1000x1500 cards, tools.html, deals.json, RSS 2.0, JSON Feed, llms.txt, sitemap, robots, and ping IndexNow/WebSub."""
     clean_base = (base_url or "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final").rstrip("/")
     clean_handle = channel_handle.strip() or "@dailyhotdeals_in"
     if not clean_handle.startswith("@"):
@@ -1140,8 +1648,10 @@ def publish_site(
     docs_dir.mkdir(parents=True, exist_ok=True)
     deals_dir = docs_dir / "deals"
     cards_dir = docs_dir / "cards"
-    deals_dir.mkdir(parents=True, exist_ok=True)
-    cards_dir.mkdir(parents=True, exist_ok=True)
+    brands_dir = docs_dir / "brands"
+    categories_dir = docs_dir / "categories"
+    for dpath in (deals_dir, cards_dir, brands_dir, categories_dir):
+        dpath.mkdir(parents=True, exist_ok=True)
     (docs_dir / ".nojekyll").write_text("", encoding="utf-8")
 
     deals = load_site_deals(
@@ -1150,25 +1660,66 @@ def publish_site(
         cuelinks_only=cuelinks_only,
         min_posted_utc=min_posted_utc,
     )
+
+    manifest_path = docs_dir / ".cards_manifest.json"
+    card_manifest: dict[str, bool] = {}
+    if manifest_path.exists():
+        try:
+            loaded_m = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if isinstance(loaded_m, dict):
+                card_manifest = {str(k): bool(v) for k, v in loaded_m.items()}
+        except Exception:
+            card_manifest = {}
+
     cards_rendered = 0
     keep_html: set[str] = set()
     keep_cards: set[str] = set()
+    new_manifest: dict[str, bool] = {}
 
     for d in deals:
         card_name = f"{d.slug}.png"
         card_path = cards_dir / card_name
-        if card_path.exists() and not d.expired:
+        up_to_date = card_path.exists() and (card_manifest.get(d.slug) == d.expired or (d.slug not in card_manifest and not d.expired))
+        if up_to_date:
             d.card_filename = card_name
             keep_cards.add(card_name)
+            new_manifest[d.slug] = d.expired
         else:
             if _render_card_png(d, handle=clean_handle, out_path=card_path):
                 d.card_filename = card_name
                 keep_cards.add(card_name)
+                new_manifest[d.slug] = d.expired
                 cards_rendered += 1
             elif card_path.exists():
                 d.card_filename = card_name
                 keep_cards.add(card_name)
+                new_manifest[d.slug] = card_manifest.get(d.slug, d.expired)
 
+    if new_manifest != card_manifest or (new_manifest and not manifest_path.exists()):
+        manifest_path.write_text(json.dumps(new_manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    # Build brand and category groupings (sorted by live count then total count)
+    brand_map: dict[str, tuple[str, list[SiteDeal]]] = {}
+    cat_map: dict[str, list[SiteDeal]] = {}
+    for d in deals:
+        cat_map.setdefault(d.category, []).append(d)
+        if d.store and d.store.lower() not in {"india store", "deals"}:
+            bslug = _tax_slug(d.store)
+            if bslug not in brand_map:
+                brand_map[bslug] = (d.store, [])
+            brand_map[bslug][1].append(d)
+
+    brand_groups = sorted(
+        [(name, slug, ds) for slug, (name, ds) in brand_map.items()],
+        key=lambda item: (-sum(1 for x in item[2] if not x.expired), -len(item[2]), item[0].lower()),
+    )
+    categories = sorted(cat_map.keys())
+
+    # Deal detail pages with related same-brand/same-category offers
+    for d in deals:
+        same_brand = [x for x in deals if x.slug != d.slug and x.store == d.store and not x.expired]
+        same_cat = [x for x in deals if x.slug != d.slug and x.category == d.category and x.store != d.store and not x.expired]
+        related = (same_brand + same_cat)[:4]
         html_name = f"{d.slug}.html"
         keep_html.add(html_name)
         (deals_dir / html_name).write_text(
@@ -1179,6 +1730,7 @@ def publish_site(
                 handle=clean_handle,
                 tg_url=tg_url,
                 pinterest_verify_code=pinterest_verify_code,
+                related_deals=related,
             ),
             encoding="utf-8",
         )
@@ -1186,6 +1738,82 @@ def publish_site(
     _prune_stale(deals_dir, keep_html, ".html")
     _prune_stale(cards_dir, keep_cards, ".png")
 
+    # Brand pages + directory
+    keep_brand_html: set[str] = {"index.html"}
+    (brands_dir / "index.html").write_text(
+        _render_brands_index_html(
+            brand_groups,
+            base_url=clean_base,
+            channel_title=channel_title,
+            handle=clean_handle,
+            tg_url=tg_url,
+            pinterest_verify_code=pinterest_verify_code,
+        ),
+        encoding="utf-8",
+    )
+    for b_name, b_slug, b_deals in brand_groups:
+        fname = f"{b_slug}.html"
+        keep_brand_html.add(fname)
+        tip = _brand_tip(b_name)
+        tip_html = (
+            f'<div class="tip-box"><strong>Typical {html.escape(b_name)} Sale Pattern:</strong> '
+            f'{html.escape(tip[0])} ({html.escape(tip[1])}). <em>Tip:</em> {html.escape(tip[2])}</div>'
+            if tip
+            else ""
+        )
+        live_n = sum(1 for x in b_deals if not x.expired)
+        (brands_dir / fname).write_text(
+            _render_collection_html(
+                heading=f"{b_name} Coupons, B1G1 & Offers India",
+                meta_title=f"{b_name} Coupons & Offers Today ({live_n} Live) | {channel_title}",
+                description=f"Verified {b_name} coupon codes, B1G1 offers & price drops in India. Updated automatically every 30 min on Telegram {clean_handle}.",
+                canonical_url=f"{clean_base}/brands/{fname}",
+                deals=b_deals,
+                base_url=clean_base,
+                channel_title=channel_title,
+                handle=clean_handle,
+                tg_url=tg_url,
+                pinterest_verify_code=pinterest_verify_code,
+                breadcrumb_label=b_name,
+                tip_html=tip_html,
+            ),
+            encoding="utf-8",
+        )
+    _prune_stale(brands_dir, keep_brand_html, ".html")
+
+    # Category hub pages
+    keep_cat_html: set[str] = set()
+    for c_name in categories:
+        c_slug = _tax_slug(c_name)
+        fname = f"{c_slug}.html"
+        keep_cat_html.add(fname)
+        c_deals = cat_map[c_name]
+        c_brands = sorted({d.store for d in c_deals if d.store and d.store.lower() not in {"india store", "deals"}})
+        extra_pills = "".join(
+            f'<a class="nav-pill" href="../brands/{html.escape(_tax_slug(bn))}.html">{html.escape(bn)}</a>'
+            for bn in c_brands[:12]
+        )
+        live_n = sum(1 for x in c_deals if not x.expired)
+        (categories_dir / fname).write_text(
+            _render_collection_html(
+                heading=f"{c_name} Deals & Coupons India",
+                meta_title=f"{c_name} Deals & Coupon Codes India ({live_n} Live) | {channel_title}",
+                description=f"Live verified {c_name.lower()} offers, B1G1 drops & official brand coupons in India. Instant alerts on Telegram {clean_handle}.",
+                canonical_url=f"{clean_base}/categories/{fname}",
+                deals=c_deals,
+                base_url=clean_base,
+                channel_title=channel_title,
+                handle=clean_handle,
+                tg_url=tg_url,
+                pinterest_verify_code=pinterest_verify_code,
+                breadcrumb_label=f"{c_name} Deals",
+                extra_pills_html=extra_pills,
+            ),
+            encoding="utf-8",
+        )
+    _prune_stale(categories_dir, keep_cat_html, ".html")
+
+    default_og = _pick_default_og_image(deals, base_url=clean_base)
     (docs_dir / "index.html").write_text(
         _render_index_html(
             deals,
@@ -1204,6 +1832,7 @@ def publish_site(
             handle=clean_handle,
             tg_url=tg_url,
             pinterest_verify_code=pinterest_verify_code,
+            og_image_url=default_og,
         ),
         encoding="utf-8",
     )
@@ -1221,7 +1850,37 @@ def publish_site(
         ),
         encoding="utf-8",
     )
-    (docs_dir / "sitemap.xml").write_text(_render_sitemap_xml(deals, base_url=clean_base), encoding="utf-8")
+    (docs_dir / "feed.json").write_text(
+        _render_feed_json(
+            deals,
+            base_url=clean_base,
+            channel_title=channel_title,
+            handle=clean_handle,
+        ),
+        encoding="utf-8",
+    )
+    active_deals = [d for d in deals if not d.expired]
+    (docs_dir / "llms.txt").write_text(
+        _render_llms_txt(
+            base_url=clean_base,
+            channel_title=channel_title,
+            handle=clean_handle,
+            tg_url=tg_url,
+            brand_groups=brand_groups,
+            categories=categories,
+            active_count=len(active_deals),
+        ),
+        encoding="utf-8",
+    )
+    (docs_dir / "sitemap.xml").write_text(
+        _render_sitemap_xml(
+            deals,
+            base_url=clean_base,
+            brand_groups=brand_groups,
+            categories=categories,
+        ),
+        encoding="utf-8",
+    )
     (docs_dir / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {clean_base}/sitemap.xml\n", encoding="utf-8")
 
     key = _indexnow_key(clean_base)
@@ -1229,9 +1888,12 @@ def publish_site(
 
     pinged = 0
     if indexnow_enabled:
-        active_urls = [f"{clean_base}/", f"{clean_base}/tools.html"] + [
-            f"{clean_base}/deals/{d.slug}.html" for d in deals if not d.expired
-        ]
+        active_urls = (
+            [f"{clean_base}/", f"{clean_base}/tools.html", f"{clean_base}/brands/index.html"]
+            + [f"{clean_base}/categories/{_tax_slug(c)}.html" for c in categories]
+            + [f"{clean_base}/brands/{bs}.html" for _, bs, _ in brand_groups]
+            + [f"{clean_base}/deals/{d.slug}.html" for d in active_deals]
+        )
         pinged = _ping_indexnow(
             active_urls,
             base_url=clean_base,
@@ -1240,7 +1902,23 @@ def publish_site(
             http_client=http_client,
         )
 
-    return {"deals": len(deals), "cards_rendered": cards_rendered, "indexnow_pinged": pinged}
+    websub_pinged = False
+    if websub_enabled:
+        websub_pinged = _ping_websub(
+            feed_url=f"{clean_base}/feed.xml",
+            active_slugs=[d.slug for d in active_deals],
+            tracker_path=docs_dir / ".websub_last_hash",
+            http_client=http_client,
+        )
+
+    return {
+        "deals": len(deals),
+        "brands": len(brand_groups),
+        "categories": len(categories),
+        "cards_rendered": cards_rendered,
+        "indexnow_pinged": pinged,
+        "websub_pinged": int(websub_pinged),
+    }
 
 
 def main(argv: Iterable[str] | None = None) -> int:
@@ -1253,13 +1931,14 @@ def main(argv: Iterable[str] | None = None) -> int:
         channel_handle=os.getenv("TELEGRAM_CHANNEL_HANDLE", "@dailyhotdeals_in"),
         pinterest_verify_code=os.getenv("PINTEREST_VERIFY_CODE", ""),
         indexnow_enabled=os.getenv("INDEXNOW_ENABLED", "false").strip().lower() in {"1", "true", "yes"},
+        websub_enabled=os.getenv("WEBSUB_ENABLED", "false").strip().lower() in {"1", "true", "yes"},
         cuelinks_only=os.getenv("CUELINKS_ONLY", "true").strip().lower() not in {"0", "false", "no"},
         min_posted_utc=os.getenv("MIN_POSTED_UTC", ""),
     )
     print(
-        f"Published site: {stats['deals']} deal page(s), "
-        f"{stats['cards_rendered']} card PNG(s) rendered, "
-        f"{stats['indexnow_pinged']} URL(s) sent to IndexNow."
+        f"Published site: {stats['deals']} deal page(s), {stats['brands']} brand page(s), "
+        f"{stats['categories']} category page(s), {stats['cards_rendered']} card PNG(s) rendered, "
+        f"{stats['indexnow_pinged']} URL(s) sent to IndexNow, WebSub={stats['websub_pinged']}."
     )
     return 0
 

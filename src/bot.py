@@ -380,6 +380,12 @@ def run_deal_bot(
             client_tg = _ensure_tg()
             if report_html and client_tg is not None:
                 try:
+                    if settings.telegram_chat_id:
+                        try:
+                            subs = client_tg.get_chat_member_count(settings.telegram_chat_id)
+                            report_html += f"\n👥 Channel Subscribers: <b>{subs:,}</b>"
+                        except Exception as sub_exc:
+                            logger.debug("Subscriber count lookup skipped: %s", sub_exc)
                     client_tg.send_message(settings.admin_chat_id, report_html)
                     state.last_weekly_report_ist = today_ist
                     state_dirty = True
@@ -530,9 +536,17 @@ def run_deal_bot(
                 share_kwargs: dict[str, str | None] = {}
                 if bot_cfg.share_button_enabled:
                     disc_txt = f" ({deal.discount_percent}% OFF)" if deal.discount_percent else ""
+                    chat_id_clean = settings.telegram_chat_id.strip()
+                    if chat_id_clean.startswith("@"):
+                        channel_handle = chat_id_clean
+                        share_target = f"https://t.me/{channel_handle.lstrip('@')}"
+                        share_msg = f"{deal.title}{disc_txt} — Live daily deals on {channel_handle}"
+                    else:
+                        share_target = final_url
+                        share_msg = f"Check out this deal: {deal.title}{disc_txt}"
                     share_kwargs = {
-                        "share_url": final_url,
-                        "share_text": f"Check out this deal: {deal.title}{disc_txt}",
+                        "share_url": share_target,
+                        "share_text": share_msg,
                         "share_button_text": bot_cfg.share_button_text or "📤 Share Deal",
                     }
 

@@ -1,3 +1,14 @@
+<!-- LIVE_HUB_BANNER -->
+## Live Deals Hub & Free Telegram Alerts (India)
+
+- **Telegram Channel:** [@dailyhotdeals_in](https://t.me/dailyhotdeals_in) — *Daily verified Indian skincare, fragrance, grooming & wellness deals* (official multi-use brand coupons & B1G1 offers, auto-expired when ended).
+- **Live Deals Hub:** [Browse Active Offers](https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/)
+- **Tracked Brand Coupon Pages:** [Plum, Dot & Key, Nykaa, Beardo, HealthKart & more](https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/index.html)
+- **Free Price/ml Calculator & Sale Calendar:** [Check Wait-or-Buy Before Checkout](https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/tools.html)
+- **Machine-Readable Feeds:** [RSS 2.0 (WebSub)](https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/feed.xml) · [JSON Feed 1.1](https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/feed.json) · [Public JSON API](https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals.json) · [llms.txt](https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/llms.txt)
+
+---
+
 # Telegram Affiliate Deal Bot (`$0` / Set-and-Leave)
 
 Automated **`$0`** deal & price-drop channel bot with a **3-tab Setup & Control GUI** and **free 24/7 GitHub Actions hosting** (runs even when your laptop is off).
