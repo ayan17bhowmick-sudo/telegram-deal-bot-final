@@ -3,7 +3,12 @@
   "channel_url": "https://t.me/dailyhotdeals_in",
   "site_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/",
   "tools_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/tools.html",
+  "brands_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/index.html",
+  "feed_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/feed.xml",
+  "json_feed_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/feed.json",
+  "updated_at_utc": "2027-01-02T07:00:34Z",
   "count": 59,
+  "active_count": 48,
   "deals": [
     {
       "id": "cl_133477",
@@ -18,7 +23,8 @@
       "posted_at_utc": "2027-01-02T07:00:34Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fktlife.in%2Fproducts%2Fkt-men-urban-oud-kinetik-perfume%3Fvariant%3D51755954176296",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133477.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133477.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133477.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/kt-life.html"
     },
     {
       "id": "cl_133478",
@@ -33,7 +39,8 @@
       "posted_at_utc": "2027-01-02T07:00:34Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fktlife.in%2Fcollections%2Fkt-kids-peppa-pig",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133478.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133478.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133478.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/kt-life.html"
     },
     {
       "id": "cl_133689",
@@ -48,7 +55,8 @@
       "posted_at_utc": "2027-01-02T07:00:34Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.bigmusclesnutrition.com%2Fproducts%2Fpremium-gold-whey-protein-1%3Fvariant%3D40900235133027",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133689.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133689.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133689.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/big-muscles.html"
     },
     {
       "id": "cl_133925",
@@ -63,7 +71,8 @@
       "posted_at_utc": "2027-01-02T07:00:34Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fzanducare.com%2Fproducts%2Fhair-growth-serum%3Fvariant%3D41868916555851",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133925.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133925.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133925.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/zandu-care.html"
     },
     {
       "id": "cl_133948",
@@ -78,7 +87,8 @@
       "posted_at_utc": "2027-01-02T07:00:34Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fmycosiq.com%2Fproducts%2Fintimate-brightening-roll-on-serum%3Fvariant%3D46527218057465",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133948.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133948.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133948.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/mycosiq.html"
     },
     {
       "id": "cl_104772",
@@ -93,7 +103,8 @@
       "posted_at_utc": "2027-01-02T06:30:26Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.dotandkey.com%2F",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_104772.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_104772.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_104772.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/dot-and-key.html"
     },
     {
       "id": "cl_104773",
@@ -108,7 +119,8 @@
       "posted_at_utc": "2027-01-02T06:30:26Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.dotandkey.com%2F",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_104773.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_104773.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_104773.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/dot-and-key.html"
     },
     {
       "id": "cl_128135",
@@ -123,7 +135,8 @@
       "posted_at_utc": "2027-01-02T06:30:26Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.dotandkey.com%2Fcollections%2Feye-care",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_128135.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_128135.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_128135.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/dot-and-key.html"
     },
     {
       "id": "cl_130195",
@@ -138,7 +151,8 @@
       "posted_at_utc": "2027-01-02T06:30:26Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.dotandkey.com%2Fcollections%2Fdark-spots-1",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_130195.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_130195.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_130195.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/dot-and-key.html"
     },
     {
       "id": "cl_130534",
@@ -153,7 +167,8 @@
       "posted_at_utc": "2027-01-02T06:30:26Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.dotandkey.com%2Fcollections%2Fdryness-repair",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_130534.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_130534.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_130534.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/dot-and-key.html"
     },
     {
       "id": "cl_130538",
@@ -168,7 +183,8 @@
       "posted_at_utc": "2027-01-02T06:00:46Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.dotandkey.com%2Fcollections%2Fbody-care-1",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_130538.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_130538.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_130538.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/dot-and-key.html"
     },
     {
       "id": "cl_130540",
@@ -183,7 +199,8 @@
       "posted_at_utc": "2027-01-02T06:00:46Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.dotandkey.com%2Fcollections%2Fbody-care-1",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_130540.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_130540.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_130540.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/dot-and-key.html"
     },
     {
       "id": "cl_131128",
@@ -198,7 +215,8 @@
       "posted_at_utc": "2027-01-02T06:00:46Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.dotandkey.com%2Fproducts%2Fcica-calming-mattifying-sunscreen-spf-50-pa%3Fvariant%3D44005734023333",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_131128.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131128.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131128.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/dot-and-key.html"
     },
     {
       "id": "cl_131228",
@@ -213,7 +231,8 @@
       "posted_at_utc": "2027-01-02T06:00:46Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.dotandkey.com%2Fproducts%2Fplushie-jelly-lip-balm",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_131228.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131228.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131228.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/dot-and-key.html"
     },
     {
       "id": "cl_134523",
@@ -228,7 +247,8 @@
       "posted_at_utc": "2027-01-02T06:00:46Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fbeardo.in%2Fcollections%2Fbeard-color",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_134523.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134523.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134523.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/beardo.html"
     },
     {
       "id": "cl_134684",
@@ -243,7 +263,8 @@
       "posted_at_utc": "2027-01-02T05:36:12Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.bombayshavingcompany.com%2Fproducts%2Fair-trimmer%3Futm_source%3Dhomepage%26utm_medium%3Dunpaid%26utm_campaign%3Dfbtse%3Futm_source%3Dhomepage%26utm_medium%3Dunpaid%26utm_campaign%3Dfbtse",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_134684.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134684.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134684.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/bombay-shaving-company.html"
     },
     {
       "id": "cl_131192",
@@ -258,7 +279,8 @@
       "posted_at_utc": "2027-01-02T05:36:12Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.gharsoaps.shop%2Fproducts%2Fchhota-patakha-glow-gift-box%3Fvariant%3D50925326729441",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_131192.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131192.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131192.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/gharsoaps.html"
     },
     {
       "id": "cl_133906",
@@ -273,7 +295,8 @@
       "posted_at_utc": "2027-01-02T05:36:12Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fworldofasaya.com%2Fproducts%2Ffluid-sunscreen-spf-50",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133906.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133906.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133906.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/world-of-asaya.html"
     },
     {
       "id": "cl_131775",
@@ -288,7 +311,8 @@
       "posted_at_utc": "2027-01-02T05:36:12Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.nykaa.com%2F",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_131775.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131775.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131775.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/nykaa-beauty.html"
     },
     {
       "id": "cl_134710",
@@ -303,7 +327,8 @@
       "posted_at_utc": "2027-01-02T05:36:12Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.healthkart.com%2Fsale%2Fmyprotein",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_134710.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134710.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134710.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/healthkart.html"
     },
     {
       "id": "cl_111378",
@@ -318,7 +343,8 @@
       "posted_at_utc": "2027-01-01T02:00:30Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.themancompany.com%2F",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_111378.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_111378.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_111378.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/the-man-company.html"
     },
     {
       "id": "cl_116817",
@@ -333,7 +359,8 @@
       "posted_at_utc": "2027-01-01T02:00:30Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.themancompany.com%2F",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_116817.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_116817.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_116817.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/the-man-company.html"
     },
     {
       "id": "cl_99768",
@@ -348,7 +375,8 @@
       "posted_at_utc": "2027-01-01T02:00:30Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=http%3A%2F%2Fwww.vijaysales.com%2F",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_99768.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_99768.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_99768.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/vijay-sales.html"
     },
     {
       "id": "cl_125036",
@@ -363,7 +391,8 @@
       "posted_at_utc": "2027-01-01T02:00:30Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.themancompany.com%2Fcollections%2Fgifts-for-men",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_125036.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_125036.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_125036.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/the-man-company.html"
     },
     {
       "id": "cl_134721",
@@ -378,7 +407,8 @@
       "posted_at_utc": "2026-12-31T13:30:29Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Ftrunativ.co%2Fcollections%2Fexclusive-sale",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_134721.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134721.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134721.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/trunativ.html"
     },
     {
       "id": "cl_134711",
@@ -393,7 +423,8 @@
       "posted_at_utc": "2026-12-31T11:00:41Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fplumgoodness.com%2Fcollections%2Fall-in-stock",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_134711.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134711.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134711.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/plum-goodness.html"
     },
     {
       "id": "cl_132293",
@@ -408,7 +439,8 @@
       "posted_at_utc": "2026-12-31T05:22:25Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fworldofasaya.com%2Fproducts%2Fglow-forward-radiance-ser",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_132293.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_132293.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_132293.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/world-of-asaya.html"
     },
     {
       "id": "cl_134526",
@@ -423,7 +455,8 @@
       "posted_at_utc": "2026-12-31T05:22:25Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fblabliblulife.com%2Fproducts%2Fsantas-secret-crush-gift-set",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_134526.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134526.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134526.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/bla-bli-blu.html"
     },
     {
       "id": "cl_117071",
@@ -438,7 +471,8 @@
       "posted_at_utc": "2026-12-31T05:22:25Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=http%3A%2F%2Fwww.beardo.in%2F",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_117071.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_117071.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_117071.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/beardo.html"
     },
     {
       "id": "cl_131779",
@@ -453,7 +487,8 @@
       "posted_at_utc": "2026-12-31T05:22:25Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.nykaa.com%2F",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_131779.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131779.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131779.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/nykaa-beauty.html"
     },
     {
       "id": "cl_133685",
@@ -468,7 +503,8 @@
       "posted_at_utc": "2026-12-31T05:22:25Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.dotandkey.com%2Fcollections%2Fshop-all",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133685.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133685.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133685.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/dot-and-key.html"
     },
     {
       "id": "cl_134042",
@@ -483,7 +519,8 @@
       "posted_at_utc": "2026-12-30T11:00:43Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.nykaa.com%2F",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_134042.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134042.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134042.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/nykaa-beauty.html"
     },
     {
       "id": "cl_132766",
@@ -498,7 +535,8 @@
       "posted_at_utc": "2026-12-30T11:00:43Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fktlife.in%2Fproducts%2Fhybrid-sunscreen-spf-50-pa%3Fvariant%3D51756528992552",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_132766.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_132766.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_132766.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/kt-life.html"
     },
     {
       "id": "cl_133381",
@@ -513,7 +551,8 @@
       "posted_at_utc": "2026-12-30T11:00:43Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fearthrhythm.com%2Fproducts%2Fmatcha-mochi-cleanser-brightens-with-glutathione-100g",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133381.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133381.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133381.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/earthrhythm.html"
     },
     {
       "id": "cl_133940",
@@ -528,7 +567,8 @@
       "posted_at_utc": "2026-12-30T11:00:43Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fplumgoodness.com%2Fcollections%2Fflat-30-off-1",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133940.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133940.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133940.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/plum-goodness.html"
     },
     {
       "id": "cl_133220",
@@ -543,7 +583,8 @@
       "posted_at_utc": "2026-12-30T11:00:43Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fdenverformen.com%2Fproducts%2Fhamilton-intense-perfume-100ml",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133220.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133220.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133220.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/denver.html"
     },
     {
       "id": "cl_130756",
@@ -558,7 +599,8 @@
       "posted_at_utc": "2026-12-30T08:45:05Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.nykaa.com%2Fbrands%2Flove-beauty-planet%2Fc%2F11496%3Fpage_no%3D1%26sort%3Ddiscount",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_130756.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_130756.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_130756.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/nykaa-beauty.html"
     },
     {
       "id": "cl_124579",
@@ -573,7 +615,8 @@
       "posted_at_utc": "2026-12-30T08:45:05Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.healthkart.com%2Fsale%2Fgnc-plant-protein",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_124579.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_124579.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_124579.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/healthkart.html"
     },
     {
       "id": "cl_133950",
@@ -588,7 +631,8 @@
       "posted_at_utc": "2026-12-30T08:45:05Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fmycosiq.com%2Fproducts%2Fstretch-mark-removal-roll-on-serum-3-month-clear-skin-kit",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133950.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133950.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133950.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/mycosiq.html"
     },
     {
       "id": "cl_134304",
@@ -603,7 +647,8 @@
       "posted_at_utc": "2026-12-30T08:45:05Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.dotandkey.com%2F",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_134304.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134304.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134304.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/dot-and-key.html"
     },
     {
       "id": "cl_134590",
@@ -618,7 +663,8 @@
       "posted_at_utc": "2026-12-30T08:45:05Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.chumbak.com%2Fproducts%2Fteal-by-chumbak-wanderlust-fragrance-gift-set-of-4",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_134590.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134590.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134590.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/chumbak.html"
     },
     {
       "id": "cl_133942",
@@ -633,7 +679,8 @@
       "posted_at_utc": "2026-12-30T03:15:02Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fplumgoodness.com%2Fcollections%2Fflat-30-off",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133942.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133942.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133942.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/plum-goodness.html"
     },
     {
       "id": "cl_133069",
@@ -648,7 +695,8 @@
       "posted_at_utc": "2026-12-30T03:15:02Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fblabliblulife.com%2Fproducts%2Fgoated-duo",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133069.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133069.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133069.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/bla-bli-blu.html"
     },
     {
       "id": "cl_133202",
@@ -663,7 +711,8 @@
       "posted_at_utc": "2026-12-30T03:15:02Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.dotandkey.com%2F",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133202.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133202.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133202.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/dot-and-key.html"
     },
     {
       "id": "cl_133203",
@@ -678,7 +727,8 @@
       "posted_at_utc": "2026-12-30T03:15:02Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.dotandkey.com%2Fcollections%2Fshop-all",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133203.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133203.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133203.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/dot-and-key.html"
     },
     {
       "id": "cl_132162",
@@ -693,7 +743,8 @@
       "posted_at_utc": "2026-12-30T03:15:02Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fkenazperfumes.com%2Fproducts%2Ffortuna-100ml",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_132162.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_132162.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_132162.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/kenaz-perfumes.html"
     },
     {
       "id": "cl_133943",
@@ -708,7 +759,8 @@
       "posted_at_utc": "2026-12-29T09:53:30Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fplumgoodness.com%2Fcollections%2Fflat-40-off",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133943.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133943.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133943.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/plum-goodness.html"
     },
     {
       "id": "cl_130553",
@@ -723,7 +775,8 @@
       "posted_at_utc": "2026-12-29T09:53:30Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.nykaa.com%2Fnatural%2Fhair%2Fhair-masks%2Fc%2F9600",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_130553.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_130553.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_130553.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/nykaa-beauty.html"
     },
     {
       "id": "cl_134522",
@@ -738,7 +791,8 @@
       "posted_at_utc": "2026-12-29T09:53:30Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fbeardo.in%2Fcollections%2Fluxe-fragrance-collection",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_134522.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134522.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134522.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/beardo.html"
     },
     {
       "id": "cl_131229",
@@ -753,7 +807,8 @@
       "posted_at_utc": "2026-12-29T09:14:25Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.nykaa.com%2Fmom-baby%2Fskin-body-hair-care%2Fbaby-oil%2Fc%2F14800",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_131229.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131229.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131229.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/nykaa-beauty.html"
     },
     {
       "id": "cl_133397",
@@ -768,7 +823,8 @@
       "posted_at_utc": "2026-12-29T09:14:25Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.healthkart.com%2Fsale%2Fyogabar",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133397.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133397.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133397.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/healthkart.html"
     },
     {
       "id": "cl_131641",
@@ -783,7 +839,8 @@
       "posted_at_utc": "2026-12-29T09:14:25Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.nykaa.com%2Fmakeup%2Fface%2Fface-concealer%2Fc%2F234",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_131641.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131641.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131641.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/nykaa-beauty.html"
     },
     {
       "id": "cl_131987",
@@ -798,7 +855,8 @@
       "posted_at_utc": "2026-12-29T09:14:25Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.themancompany.com%2F",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_131987.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131987.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_131987.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/the-man-company.html"
     },
     {
       "id": "cl_117067",
@@ -813,7 +871,8 @@
       "posted_at_utc": "2026-12-29T09:14:25Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.nykaa.com%2F",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_117067.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_117067.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_117067.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/nykaa-beauty.html"
     },
     {
       "id": "cl_134504",
@@ -828,7 +887,8 @@
       "posted_at_utc": "2026-12-29T09:10:43Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fbeardo.in%2Fpages%2Fgodfather-perfume",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_134504.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134504.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134504.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/beardo.html"
     },
     {
       "id": "cl_134367",
@@ -843,7 +903,8 @@
       "posted_at_utc": "2026-12-29T09:10:43Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fearthrhythm.com%2Fproducts%2Fcalm-your-frizz-smoothening-shampoo-with-avo-hibiscus-plant-keratin",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_134367.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134367.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134367.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/earthrhythm.html"
     },
     {
       "id": "cl_133983",
@@ -858,7 +919,8 @@
       "posted_at_utc": "2026-12-29T09:10:43Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.nykaa.com%2Fbrands%2Fwanderlust%2Fc%2F2674%3Fintcmp%3Dnykaa%3Ahp%3Adesktop-homepage%3Adefault%3Acarousel%3ASLIDING_WIDGET_V2%3A2%3A2674%3A2674%3A401bbde58e3bde26b15543ce9fc98e1a%26redirectpath%3Dslug%26transaction_id%3D401bbde58e3bde26b15543ce9fc98e1a",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_133983.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133983.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133983.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/nykaa-beauty.html"
     },
     {
       "id": "cl_134271",
@@ -873,7 +935,8 @@
       "posted_at_utc": "2026-12-29T09:10:43Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fwww.justherbs.in%2Fproducts%2Fintense-oud-vanilla",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_134271.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134271.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134271.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/just-herbs.html"
     },
     {
       "id": "cl_134502",
@@ -888,7 +951,8 @@
       "posted_at_utc": "2026-12-29T09:10:43Z",
       "affiliate_url": "https://linksredirect.com/?cid=346003&source=api&url=https%3A%2F%2Fbeardo.in%2Fproducts%2Ffestive-essentials-perfume-set",
       "page_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/deals/cl_134502.html",
-      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134502.png"
+      "card_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_134502.png",
+      "brand_url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/brands/beardo.html"
     }
   ]
 }

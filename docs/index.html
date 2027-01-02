@@ -7,7 +7,19 @@
   <meta name="description" content="Daily verified skincare, perfume, grooming &amp; wellness deals in India. Official multi-use brand coupons &amp; B1G1 alerts updated automatically on Telegram @dailyhotdeals_in."/>
   <link rel="canonical" href="https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/"/>
   <link rel="alternate" type="application/rss+xml" title="Skin, Grooming &amp; Fragrance Deals India RSS" href="https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/feed.xml"/>
+  <link rel="alternate" type="application/feed+json" title="Skin, Grooming &amp; Fragrance Deals India JSON Feed" href="https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/feed.json"/>
+  <meta property="og:site_name" content="Skin, Grooming &amp; Fragrance Deals India"/>
+  <meta property="og:title" content="Skin, Grooming &amp; Fragrance Deals India"/>
+  <meta property="og:description" content="Daily verified skincare, perfume, grooming &amp; wellness deals in India. Official multi-use brand coupons &amp; B1G1 alerts updated automatically on Telegram @dailyh"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="Skin, Grooming &amp; Fragrance Deals India"/>
+  <meta name="twitter:description" content="Daily verified skincare, perfume, grooming &amp; wellness deals in India. Official multi-use brand coupons &amp; B1G1 alerts updated automatically on Telegram @dailyh"/>
+  <meta property="og:image" content="https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133477.png"/>
+  <meta name="twitter:image" content="https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/cards/cl_133477.png"/>
   <meta name="p:domain_verify" content="2891dac172f7fe3e4829477c83c060af"/>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "Skin, Grooming & Fragrance Deals India", "url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/", "sameAs": ["https://t.me/dailyhotdeals_in"]}, {"@type": "WebSite", "name": "Skin, Grooming & Fragrance Deals India", "url": "https://ayan17bhowmick-sudo.github.io/telegram-deal-bot-final/", "description": "Daily verified skincare, perfume, grooming & wellness deals in India. Official multi-use brand coupons & B1G1 alerts updated automatically on Telegram @dailyhotdeals_in.", "inLanguage": "en-IN"}]}</script>
   <style>
 :root { --bg: #faf6f0; --ink: #17231f; --muted: #5a6863; --card: #ffffff; --brand: #113932; --gold: #d9a959; --border: #e4ded4; --expired: #8a2c2c; }
 * { box-sizing: border-box; }
@@ -43,6 +55,18 @@ a { color: inherit; }
 .deal-detail img { width: 100%; border-radius: 14px; display: block; border: 1px solid var(--border); }
 .exp-banner { background: #fbe9e9; color: var(--expired); border: 1px solid #ecc6c6; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 14px; }
 .terms { font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+.nav-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 4px; }
+.nav-pill { text-decoration: none; font-size: 13px; font-weight: 600; color: var(--brand); background: #edf5f2; border: 1px solid #c9e0d9; padding: 6px 13px; border-radius: 999px; }
+.nav-pill:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+.share-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-btn { flex: 1 1 140px; text-align: center; text-decoration: none; font-size: 13px; font-weight: 700; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: #fcfaf6; color: var(--ink); }
+.share-btn:hover { border-color: var(--brand); color: var(--brand); }
+.tip-box { background: #edf5f2; border: 1px solid #9cc8bc; border-radius: 14px; padding: 14px 16px; margin: 0 auto 22px; max-width: 780px; font-size: 14px; color: #17362f; }
+.section-h { margin: 34px 0 14px; font-size: 20px; color: var(--brand); }
+.brand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.brand-tile { display: flex; justify-content: space-between; align-items: center; text-decoration: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; font-weight: 700; font-size: 14px; color: var(--brand); }
+.brand-tile:hover { border-color: var(--brand); box-shadow: 0 4px 14px rgba(17,57,50,.08); }
+.brand-count { font-size: 12px; font-weight: 600; color: var(--muted); background: #f3ede2; padding: 3px 8px; border-radius: 999px; }
 footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 40px; padding: 0 16px; }
 </style>
 </head>
@@ -55,9 +79,11 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 4
     <section class="hero">
       <h1>Skin, Grooming &amp; Fragrance Deals India</h1>
       <p>Automated, verified skincare, fragrance, grooming &amp; wellness offers in India. Official brand codes only &mdash; updated every 30 minutes with live expiry labels.</p>
-      <div style="margin:16px 0 6px;">
-        <a class="btn btn-gold" href="tools.html" style="font-size:13px;padding:9px 18px;border-radius:999px;">&#129518; Free Price/ml Calculator &amp; Sale Calendar &rarr;</a>
+      <div class="nav-links" style="margin:16px 0 8px;">
+        <a class="btn btn-gold" href="tools.html" style="font-size:13px;padding:9px 18px;border-radius:999px;margin-top:0;">&#129518; Free Price/ml Calculator &amp; Sale Calendar</a>
+        <a class="nav-pill" href="brands/index.html" style="padding:9px 16px;">All Brands (21)</a>
       </div>
+      <div class="nav-links"><a class="nav-pill" href="categories/beauty.html">Beauty Deals</a><a class="nav-pill" href="categories/deals.html">Deals Deals</a><a class="nav-pill" href="categories/fragrance.html">Fragrance Deals</a><a class="nav-pill" href="categories/grooming.html">Grooming Deals</a><a class="nav-pill" href="categories/skincare.html">Skincare Deals</a><a class="nav-pill" href="categories/wellness.html">Wellness Deals</a></div>
       <div class="filters"><button class="chip active" data-cat="ALL">All</button><button class="chip" data-cat="Beauty">Beauty</button><button class="chip" data-cat="Deals">Deals</button><button class="chip" data-cat="Fragrance">Fragrance</button><button class="chip" data-cat="Grooming">Grooming</button><button class="chip" data-cat="Skincare">Skincare</button><button class="chip" data-cat="Wellness">Wellness</button></div>
     </section>
     <section class="grid" id="grid"><article class="card" data-cat="Fragrance"><a href="deals/cl_133477.html"><img src="cards/cl_133477.png" alt="Transform Your Fragrance Collection with Urban Oud Kinetik Perfume at Rs. 399" loading="lazy"/></a><div class="card-body"><div class="meta-row"><span>KT Life &middot; Fragrance</span><span class="badge-live">Live</span></div><h2><a href="deals/cl_133477.html">Transform Your Fragrance Collection with Urban Oud Kinetik Perfume at Rs. 399</a></h2><div class="price">Rs. 399</div><div style="font-size:12px;color:#5a6863;">Valid till 30 Nov 2027</div><a class="btn" href="deals/cl_133477.html">View Offer &rarr;</a></div></article>
@@ -119,9 +145,10 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 4
 <article class="card" data-cat="Beauty"><a href="deals/cl_133983.html"><img src="cards/cl_133983.png" alt="Treat Yourself to Wanderlust Deals: Flat 33% Off Awaits!" loading="lazy"/></a><div class="card-body"><div class="meta-row"><span>Nykaa Beauty &middot; Beauty</span><span class="badge-live">33% OFF</span></div><h2><a href="deals/cl_133983.html">Treat Yourself to Wanderlust Deals: Flat 33% Off Awaits!</a></h2><div style="font-size:12px;color:#5a6863;">Valid till 31 Jan 2027</div><a class="btn" href="deals/cl_133983.html">View Offer &rarr;</a></div></article>
 <article class="card" data-cat="Deals"><a href="deals/cl_134271.html"><img src="cards/cl_134271.png" alt="Enjoy 53% Off Just Herbs Intense Oud Vanilla Now" loading="lazy"/></a><div class="card-body"><div class="meta-row"><span>Just Herbs &middot; Deals</span><span class="badge-live">53% OFF</span></div><h2><a href="deals/cl_134271.html">Enjoy 53% Off Just Herbs Intense Oud Vanilla Now</a></h2><div class="price">Rs. 299</div><div style="font-size:12px;color:#5a6863;">Valid till 30 Apr 2027</div><a class="btn" href="deals/cl_134271.html">View Offer &rarr;</a></div></article>
 <article class="card" data-cat="Fragrance"><a href="deals/cl_134502.html"><img src="cards/cl_134502.png" alt="Flat 71% Off Today on Beardo Shaadi Essentials Perfume Set!" loading="lazy"/></a><div class="card-body"><div class="meta-row"><span>Beardo &middot; Fragrance</span><span class="badge-live">71% OFF</span></div><h2><a href="deals/cl_134502.html">Flat 71% Off Today on Beardo Shaadi Essentials Perfume Set!</a></h2><div class="price">Rs. 1099</div><div style="font-size:12px;color:#5a6863;">Valid till 31 Jan 2027</div><a class="btn" href="deals/cl_134502.html">View Offer &rarr;</a></div></article></section>
+    <section style="margin-top:34px;text-align:center;"><h2 class="section-h" style="margin-bottom:10px;">Popular Brands Tracked</h2><div class="nav-links"><a class="nav-pill" href="brands/dot-and-key.html">Dot &amp; Key (13)</a><a class="nav-pill" href="brands/nykaa-beauty.html">Nykaa Beauty (9)</a><a class="nav-pill" href="brands/beardo.html">Beardo (5)</a><a class="nav-pill" href="brands/plum-goodness.html">Plum Goodness (4)</a><a class="nav-pill" href="brands/the-man-company.html">The Man Company (4)</a><a class="nav-pill" href="brands/healthkart.html">HealthKart (3)</a><a class="nav-pill" href="brands/kt-life.html">KT Life (3)</a><a class="nav-pill" href="brands/bla-bli-blu.html">Bla Bli Blu (2)</a><a class="nav-pill" href="brands/index.html">View All &rarr;</a></div></section>
   </main>
   <footer>
-    Updated 02 Jan 2027, 12:30 PM IST &middot; <a href="tools.html">Calculator &amp; Sale Calendar</a> &middot; <a href="feed.xml">RSS Feed</a> &middot; <a href="deals.json">JSON</a> &middot; <a href="https://t.me/dailyhotdeals_in" target="_blank" rel="noopener">Telegram @dailyhotdeals_in</a><br/>
+    Updated 02 Jan 2027, 12:30 PM IST &middot; <a href="brands/index.html">Brands</a> &middot; <a href="tools.html">Calculator &amp; Sale Calendar</a> &middot; <a href="feed.xml">RSS Feed</a> &middot; <a href="feed.json">JSON Feed</a> &middot; <a href="deals.json">API JSON</a> &middot; <a href="https://t.me/dailyhotdeals_in" target="_blank" rel="noopener">Telegram @dailyhotdeals_in</a><br/>
     Multi-use brand codes; min. cart, T&amp;C &amp; expiry apply. This site contains affiliate links.
   </footer>
   <script>
